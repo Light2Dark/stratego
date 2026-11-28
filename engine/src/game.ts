@@ -22,6 +22,7 @@ import {
 } from "./placement.js";
 import { classicArmyRanks, createPiece, opponentOf } from "./pieces.js";
 import { fail, ok } from "./result.js";
+import { parseGameState, toSerialized } from "./serialize.js";
 import {
   Player,
   type Coord,
@@ -31,6 +32,7 @@ import {
   type MoveEvent,
   type Player as PlayerId,
   type Rank,
+  type WinReason,
 } from "./types.js";
 
 export type CreateGameOptions = {
@@ -117,6 +119,7 @@ export function getLegalMoves(state: GameState, from: Coord): LegalMove[] {
   return listLegalMoves(state, from);
 }
 
+/** Enumerates moves for `player` (probes off-turn for AI/UI — same as `hasLegalMoves`). */
 export function getAllLegalMoves(
   state: GameState,
   player?: PlayerId,
@@ -143,12 +146,12 @@ export function applyMove(state: GameState, from: Coord, to: Coord): EngineResul
   }
 
   const opponent = opponentOf(player);
-  const loss = detectNoMovableLoss(next, player, opponent);
-  if (loss) return ok(finish(next, loss.winner, "no_movable_pieces"));
+  const immobileLoss = detectNoMovableLoss(next, player, opponent);
+  if (immobileLoss) return ok(finish(next, immobileLoss.winner, immobileLoss.reason));
 
   next = { ...next, turn: opponent };
   if (!playerHasLegalMoves(next, next.turn)) {
-    return ok(finish(next, opponentOf(next.turn), "no_movable_pieces"));
+    return ok(finish(next, opponentOf(next.turn), "no_legal_moves"));
   }
   return ok(next);
 }
@@ -167,25 +170,20 @@ function detectNoMovableLoss(
   return null;
 }
 
-function finish(state: GameState, winner: PlayerId, reason: GameResult["reason"]): GameState {
+function finish(state: GameState, winner: PlayerId, reason: WinReason): GameState {
   return { ...state, phase: "finished", result: { winner, reason } };
 }
 
 export function serializeGame(state: GameState): string {
-  return JSON.stringify(state);
-}
-
-function isGameState(value: unknown): value is GameState {
-  if (typeof value !== "object" || value === null) return false;
-  const o = value as Record<string, unknown>;
-  return Array.isArray(o.board) && typeof o.phase === "string" && typeof o.turn === "string";
+  return JSON.stringify(toSerialized(state));
 }
 
 export function deserializeGame(json: string): EngineResult<GameState> {
   try {
     const parsed: unknown = JSON.parse(json);
-    if (!isGameState(parsed)) return fail("invalid_state", "Invalid game state JSON");
-    return ok(parsed);
+    const state = parseGameState(parsed);
+    if (!state) return fail("invalid_state", "Invalid game state JSON");
+    return ok(state);
   } catch {
     return fail("invalid_state", "Invalid game state JSON");
   }
@@ -205,7 +203,6 @@ export function placeArmy(
   return ok(current);
 }
 
-/** Deterministic full-army setup for tests and AI auto-place. */
 export function autoPlaceClassicArmy(
   state: GameState,
   player: PlayerId,

@@ -80,4 +80,45 @@ describe("scout movement and attack-after-long-move", () => {
     if (!result.ok) expect(result.error.code).toBe("illegal_path");
     expect(getLegalMoves(state, { row: 9, col: 0 })).toHaveLength(2); // up + right only one step each open
   });
+
+  it("long-move onto Bomb dies; onto Flag captures; onto Marshal loses", () => {
+    const vsBomb = playingBoard(
+      [
+        { coord: { row: 9, col: 0 }, owner: Player.Red, rank: Rank.Scout },
+        { coord: { row: 9, col: 4 }, owner: Player.Blue, rank: Rank.Bomb },
+        { coord: { row: 0, col: 9 }, owner: Player.Blue, rank: Rank.Scout },
+        { coord: { row: 8, col: 9 }, owner: Player.Red, rank: Rank.Miner },
+      ],
+      Player.Red,
+    );
+    const afterBomb = move(vsBomb, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(pieceAt(afterBomb, { row: 9, col: 4 })?.rank).toBe(Rank.Bomb);
+    expect(afterBomb.lastMove?.combat?.kind).toBe("defender_wins");
+
+    const vsFlag = playingBoard(
+      [
+        { coord: { row: 9, col: 0 }, owner: Player.Red, rank: Rank.Scout },
+        { coord: { row: 9, col: 4 }, owner: Player.Blue, rank: Rank.Flag },
+        { coord: { row: 0, col: 9 }, owner: Player.Blue, rank: Rank.Scout },
+        { coord: { row: 8, col: 9 }, owner: Player.Red, rank: Rank.Miner },
+      ],
+      Player.Red,
+    );
+    const afterFlag = move(vsFlag, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(afterFlag.phase).toBe("finished");
+    expect(afterFlag.result?.reason).toBe("flag_captured");
+
+    const vsMarshal = playingBoard(
+      [
+        { coord: { row: 9, col: 0 }, owner: Player.Red, rank: Rank.Scout },
+        { coord: { row: 9, col: 4 }, owner: Player.Blue, rank: Rank.Marshal },
+        { coord: { row: 0, col: 9 }, owner: Player.Blue, rank: Rank.Scout },
+        { coord: { row: 8, col: 9 }, owner: Player.Red, rank: Rank.Miner },
+      ],
+      Player.Red,
+    );
+    const afterMarshal = move(vsMarshal, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(pieceAt(afterMarshal, { row: 9, col: 4 })?.rank).toBe(Rank.Marshal);
+    expect(afterMarshal.lastMove?.combat?.kind).toBe("defender_wins");
+  });
 });

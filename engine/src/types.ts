@@ -43,7 +43,8 @@ export type Board = ReadonlyArray<ReadonlyArray<Cell>>;
 
 export type GamePhase = "setup" | "playing" | "finished";
 
-export type WinReason = "flag_captured" | "no_movable_pieces";
+/** `no_movable_pieces` = only immobile ranks left; `no_legal_moves` = trapped (movable but nowhere to go). */
+export type WinReason = "flag_captured" | "no_movable_pieces" | "no_legal_moves";
 
 export type GameResult = {
   readonly winner: Player;

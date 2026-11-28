@@ -22,7 +22,6 @@ export function must<T>(result: { ok: true; value: T } | { ok: false; error: unk
   return result.value;
 }
 
-/** Both sides auto-place classic armies and confirm → playing. */
 export function startClassicGame(startingPlayer: PlayerType = Player.Red): GameState {
   let state = createGame({ startingPlayer });
   state = must(autoPlaceClassicArmy(state, Player.Red));
@@ -35,21 +34,33 @@ export function startClassicGame(startingPlayer: PlayerType = Player.Red): GameS
   return state;
 }
 
-/**
- * Build a custom mid-game board for combat/movement tests.
- * Clears setup constraints — directly constructs a playing state.
- */
 export function playingBoard(
   pieces: ReadonlyArray<{ coord: Coord; owner: PlayerType; rank: RankType; id?: string }>,
   turn: PlayerType = Player.Red,
 ): GameState {
+  const used = new Set<string>();
+  for (const p of pieces) {
+    if (p.id !== undefined) {
+      if (used.has(p.id)) throw new Error(`Duplicate piece id: ${p.id}`);
+      used.add(p.id);
+    }
+  }
+
   let board = createEmptyBoard();
   let nextId = 1;
+  const allocId = (): string => {
+    let id = `t${nextId++}`;
+    while (used.has(id)) id = `t${nextId++}`;
+    used.add(id);
+    return id;
+  };
+
   for (const p of pieces) {
-    const id = p.id ?? `t${nextId++}`;
-    const piece = createPiece(id, p.owner, p.rank);
-    board = placePieceOnBoard(board, p.coord, piece);
+    const id = p.id ?? allocId();
+    if (p.id !== undefined) used.add(p.id);
+    board = placePieceOnBoard(board, p.coord, createPiece(id, p.owner, p.rank));
   }
+
   return {
     phase: "playing",
     board,
@@ -62,8 +73,7 @@ export function playingBoard(
 }
 
 export function pieceAt(state: GameState, coord: Coord): Piece | null {
-  const row = state.board[coord.row];
-  const cell = row?.[coord.col];
+  const cell = state.board[coord.row]?.[coord.col];
   return cell?.kind === "piece" ? cell.piece : null;
 }
 

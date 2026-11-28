@@ -72,6 +72,7 @@ function pathClear(board: Board, from: Coord, to: Coord): boolean {
   return true;
 }
 
+/** Single source of truth for destination legality (scout + step pieces). */
 export function isLegalDestination(
   board: Board,
   from: Coord,
@@ -103,68 +104,60 @@ export function isLegalDestination(
   return null;
 }
 
-function scoutMoves(board: Board, from: Coord, piece: Piece): LegalMove[] {
+/** Orthogonal rays used by both listing and (via isLegalDestination) apply. */
+function orthogonalDestinations(board: Board, from: Coord, piece: Piece): LegalMove[] {
   const moves: LegalMove[] = [];
+  const maxSteps = canMoveAnyDistance(piece.rank) ? BOARD_RAY_LIMIT : 1;
+
   for (const delta of ORTHOGONAL_DELTAS) {
-    for (let step = 1; ; step++) {
+    for (let step = 1; step <= maxSteps; step++) {
       const to = { row: from.row + delta.row * step, col: from.col + delta.col * step };
       if (!inBounds(to) || isLake(to)) break;
+      if (isLegalDestination(board, from, to, piece) !== null) break;
       const cell = getCell(board, to);
-      if (!cell || cell.kind === "lake") break;
-      if (cell.kind === "empty") {
-        moves.push({ to, isAttack: false });
-        continue;
-      }
-      if (cell.piece.owner !== piece.owner) moves.push({ to, isAttack: true });
-      break;
+      const isAttack = cell?.kind === "piece";
+      moves.push({ to, isAttack });
+      if (isAttack) break;
     }
   }
   return moves;
+}
+
+const BOARD_RAY_LIMIT = 9;
+
+function playingProbe(state: GameState, player: Player): GameState | null {
+  if (state.phase !== "playing" && state.phase !== "finished") return null;
+  return { ...state, turn: player, phase: "playing" };
 }
 
 export function listLegalMoves(state: GameState, from: Coord): LegalMove[] {
   const source = validateMoveSource(state, from, state.turn);
   if ("error" in source) return [];
-
-  const { piece } = source;
-  if (canMoveAnyDistance(piece.rank)) {
-    return scoutMoves(state.board, from, piece);
-  }
-
-  const moves: LegalMove[] = [];
-  for (const delta of ORTHOGONAL_DELTAS) {
-    const to = { row: from.row + delta.row, col: from.col + delta.col };
-    if (isLegalDestination(state.board, from, to, piece) === null) {
-      moves.push({ to, isAttack: getCell(state.board, to)?.kind === "piece" });
-    }
-  }
-  return moves;
+  return orthogonalDestinations(state.board, from, source.piece);
 }
 
+/**
+ * Legal moves for `player`. Probes by rewriting turn so AI/UI can enumerate
+ * opponent replies off-turn — same semantics as `playerHasLegalMoves`.
+ */
 export function listAllLegalMoves(
   state: GameState,
   player: Player,
 ): Array<{ from: Coord; moves: LegalMove[] }> {
-  if (state.phase !== "playing" || state.turn !== player) return [];
+  const probe = playingProbe(state, player);
+  if (!probe) return [];
+
   const result: Array<{ from: Coord; moves: LegalMove[] }> = [];
-  forEachPiece(state.board, (coord, piece) => {
+  forEachPiece(probe.board, (coord, piece) => {
     if (piece.owner !== player || !isMovable(piece.rank)) return;
-    const moves = listLegalMoves(state, coord);
+    const moves = listLegalMoves(probe, coord);
     if (moves.length > 0) result.push({ from: coord, moves });
   });
   return result;
 }
 
-/** Whether `player` has at least one legal move (probes turn if needed). */
 export function playerHasLegalMoves(state: GameState, player: Player): boolean {
-  if (state.phase !== "playing" && state.phase !== "finished") return false;
-  const probe: GameState = { ...state, turn: player, phase: "playing" };
-  let found = false;
-  forEachPiece(probe.board, (coord, piece) => {
-    if (found || piece.owner !== player || !isMovable(piece.rank)) return;
-    if (listLegalMoves(probe, coord).length > 0) found = true;
-  });
-  return found;
+  return listAllLegalMoves(state, player).length > 0;
 }
 
 export function playerHasAnyMovablePiece(board: Board, player: Player): boolean {

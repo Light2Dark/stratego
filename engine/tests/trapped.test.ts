@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applyMove, hasLegalMoves, Player, Rank } from "../src/index.js";
+import { applyMove, getAllLegalMoves, hasLegalMoves, Player, Rank } from "../src/index.js";
 import { playingBoard } from "./helpers.js";
 
 describe("no legal moves (trapped)", () => {
-  it("player with movable pieces but nowhere to go loses on their turn", () => {
-    // Blue Scout cornered by own Flag/Bomb (cannot step onto allies); no attacks available.
+  it("trapped player loses with reason no_legal_moves", () => {
     const state = playingBoard(
       [
         { coord: { row: 0, col: 0 }, owner: Player.Blue, rank: Rank.Scout },
@@ -22,11 +21,11 @@ describe("no legal moves (trapped)", () => {
     expect(result.value.phase).toBe("finished");
     expect(result.value.result).toEqual({
       winner: Player.Red,
-      reason: "no_movable_pieces",
+      reason: "no_legal_moves",
     });
   });
 
-  it("hasLegalMoves reflects current turn options", () => {
+  it("hasLegalMoves and getAllLegalMoves agree off-turn", () => {
     const open = playingBoard(
       [
         { coord: { row: 8, col: 0 }, owner: Player.Red, rank: Rank.Scout },
@@ -36,5 +35,7 @@ describe("no legal moves (trapped)", () => {
     );
     expect(hasLegalMoves(open, Player.Red)).toBe(true);
     expect(hasLegalMoves(open, Player.Blue)).toBe(true);
+    expect(getAllLegalMoves(open, Player.Blue).length).toBeGreaterThan(0);
+    expect(getAllLegalMoves(open, Player.Blue).some((e) => e.from.row === 1)).toBe(true);
   });
 });

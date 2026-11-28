@@ -12,6 +12,7 @@ import {
   clearPlacement,
   setupRows,
 } from "../src/index.js";
+import { clearCell, getCell, placePieceOnBoard } from "../src/board.js";
 import { must } from "./helpers.js";
 
 describe("placement validation", () => {
@@ -76,9 +77,22 @@ describe("placement validation", () => {
     let state = createGame();
     state = must(autoPlaceClassicArmy(state, Player.Red));
     state = must(confirmSetup(state, Player.Red));
-    // Need a free square — clear isn't allowed after confirm either
     const again = placePiece(state, Player.Red, { row: 9, col: 0 }, Rank.Scout);
     expect(again.ok).toBe(false);
     if (!again.ok) expect(again.error.code).toBe("setup_already_confirmed");
+  });
+
+  it("isSetupComplete requires all pieces in setup zone", () => {
+    let state = createGame();
+    state = must(autoPlaceClassicArmy(state, Player.Red));
+    expect(isSetupComplete(state.board, Player.Red)).toBe(true);
+
+    const from = { row: 9, col: 0 };
+    const cell = getCell(state.board, from);
+    expect(cell?.kind).toBe("piece");
+    if (cell?.kind !== "piece") return;
+    let board = clearCell(state.board, from);
+    board = placePieceOnBoard(board, { row: 5, col: 0 }, cell.piece);
+    expect(isSetupComplete(board, Player.Red)).toBe(false);
   });
 });

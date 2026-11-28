@@ -41,7 +41,6 @@ export {
 export {
   ALL_RANKS,
   CLASSIC_ARMY,
-  COMBAT_STRENGTH,
   armyQuota,
   canMoveAnyDistance,
   classicArmyRanks,
@@ -59,6 +58,8 @@ export {
   isSetupComplete,
   setupRows,
 } from "./placement.js";
+
+export { STATE_VERSION } from "./serialize.js";
 
 export {
   Player,

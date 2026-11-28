@@ -8,6 +8,18 @@ import {
   isLake,
 } from "../src/index.js";
 
+/** Classic lake layout — independent of implementation constant. */
+const EXPECTED_LAKES = [
+  { row: 4, col: 2 },
+  { row: 4, col: 3 },
+  { row: 5, col: 2 },
+  { row: 5, col: 3 },
+  { row: 4, col: 6 },
+  { row: 4, col: 7 },
+  { row: 5, col: 6 },
+  { row: 5, col: 7 },
+] as const;
+
 describe("board", () => {
   it("is 10×10", () => {
     const board = createEmptyBoard();
@@ -17,13 +29,15 @@ describe("board", () => {
   });
 
   it("places classic lakes at rows 4–5, cols 2–3 and 6–7", () => {
-    expect(LAKE_COORDS).toHaveLength(8);
-    for (const c of LAKE_COORDS) {
+    expect(LAKE_COORDS).toEqual(EXPECTED_LAKES);
+    const board = createEmptyBoard();
+    for (const c of EXPECTED_LAKES) {
       expect(isLake(c)).toBe(true);
-      expect(getCell(createEmptyBoard(), c)?.kind).toBe("lake");
+      expect(getCell(board, c)?.kind).toBe("lake");
     }
     expect(isLake({ row: 4, col: 0 })).toBe(false);
     expect(isLake({ row: 0, col: 0 })).toBe(false);
+    expect(isLake({ row: 4, col: 4 })).toBe(false);
   });
 
   it("bounds checks", () => {

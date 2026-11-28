@@ -10,11 +10,12 @@ Designed as a swappable module: UI, AI, and storage talk to this API; a WASM bui
 | --- | --- |
 | `types.ts` | Shared types + `Rank` / `Player` identities |
 | `board.ts` | 10×10 grid, lakes, cell helpers |
-| `pieces.ts` | Army composition, mobility, combat strength |
+| `pieces.ts` | Army composition, mobility (combat strength private) |
 | `combat.ts` | Attack resolution (locked classic rules) |
 | `placement.ts` | Setup zones + quotas |
 | `moves.ts` | Legal moves + board mutation |
 | `game.ts` | Game lifecycle API |
+| `serialize.ts` | Persistence / WASM state validation |
 | `result.ts` | `ok` / `fail` helpers |
 
 ## Scripts

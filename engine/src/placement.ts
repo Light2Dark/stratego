@@ -67,10 +67,14 @@ export function validateRankQuota(board: Board, player: PlayerId, rank: Rank): E
 
 export function isSetupComplete(board: Board, player: PlayerId): boolean {
   const counts = countRanksOnBoard(board, player);
-  return (
-    ALL_RANKS.every((rank) => counts[rank] === CLASSIC_ARMY[rank]) &&
-    totalPiecesForPlayer(board, player) === expectedArmySize()
-  );
+  if (!ALL_RANKS.every((rank) => counts[rank] === CLASSIC_ARMY[rank])) return false;
+  if (totalPiecesForPlayer(board, player) !== expectedArmySize()) return false;
+
+  let allInZone = true;
+  forEachPiece(board, (coord, piece) => {
+    if (piece.owner === player && !isInSetupZone(player, coord)) allInZone = false;
+  });
+  return allInZone;
 }
 
 export function allSetupSquares(player: PlayerId): Coord[] {

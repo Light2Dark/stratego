@@ -1,7 +1,7 @@
 import { Player, Rank, type Piece } from "./types.js";
 
-/** Internal ordering only — not display labels. */
-export const COMBAT_STRENGTH: Readonly<Record<Rank, number>> = {
+/** Module-private combat ordering — not display labels. Do not export. */
+const COMBAT_STRENGTH: Readonly<Record<Rank, number>> = {
   [Rank.Flag]: 0,
   [Rank.Spy]: 1,
   [Rank.Scout]: 2,
@@ -15,6 +15,10 @@ export const COMBAT_STRENGTH: Readonly<Record<Rank, number>> = {
   [Rank.Marshal]: 10,
   [Rank.Bomb]: 11,
 };
+
+export function combatStrength(rank: Rank): number {
+  return COMBAT_STRENGTH[rank];
+}
 
 export const CLASSIC_ARMY: Readonly<Record<Rank, number>> = {
   [Rank.Flag]: 1,
@@ -31,7 +35,20 @@ export const CLASSIC_ARMY: Readonly<Record<Rank, number>> = {
   [Rank.Bomb]: 6,
 };
 
-export const ALL_RANKS: readonly Rank[] = Object.keys(CLASSIC_ARMY) as Rank[];
+export const ALL_RANKS: readonly Rank[] = [
+  Rank.Flag,
+  Rank.Spy,
+  Rank.Scout,
+  Rank.Miner,
+  Rank.Sergeant,
+  Rank.Lieutenant,
+  Rank.Captain,
+  Rank.Major,
+  Rank.Colonel,
+  Rank.General,
+  Rank.Marshal,
+  Rank.Bomb,
+];
 
 export function isImmobile(rank: Rank): boolean {
   return rank === Rank.Bomb || rank === Rank.Flag;
@@ -57,7 +74,6 @@ export function armyQuota(rank: Rank): number {
   return CLASSIC_ARMY[rank];
 }
 
-/** Flat classic army list in stable rank order (for auto-setup / AI). */
 export function classicArmyRanks(): Rank[] {
   const ranks: Rank[] = [];
   for (const rank of ALL_RANKS) {

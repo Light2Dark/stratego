@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   Player,
   Rank,
-  COMBAT_STRENGTH,
   deserializeGame,
   getAllLegalMoves,
   getLegalMoves,
@@ -74,7 +73,7 @@ describe("game flow and API boundary", () => {
     expect(pieceAt(next, { row: 5, col: 0 })).toBeNull();
   });
 
-  it("serialize/deserialize round-trips state", () => {
+  it("serialize/deserialize round-trips full state", () => {
     const state = startClassicGame();
     const first = getAllLegalMoves(state)[0];
     const firstMove = first?.moves[0];
@@ -82,18 +81,12 @@ describe("game flow and API boundary", () => {
     if (!first || !firstMove) return;
     const after = move(state, first.from, firstMove.to);
     const restored = must(deserializeGame(serializeGame(after)));
-    expect(restored.phase).toBe(after.phase);
-    expect(restored.turn).toBe(after.turn);
-    expect(restored.board).toEqual(after.board);
+    expect(restored).toEqual(after);
   });
 
   it("engine identities are semantic ranks, not display numbers", () => {
-    // Display layer later maps Marshal→10, Spy→1; engine uses Rank enum.
     expect(Rank.Marshal).toBe("marshal");
     expect(Rank.Spy).toBe("spy");
-    expect(COMBAT_STRENGTH[Rank.Marshal]).toBe(10);
-    expect(COMBAT_STRENGTH[Rank.Spy]).toBe(1);
-    // Strength numbers are internal — API consumers should use Rank, not these ints as labels.
     expect(typeof Rank.Scout).toBe("string");
   });
 
