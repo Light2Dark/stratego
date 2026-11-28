@@ -12,7 +12,7 @@ type Props = {
 export function SetupTray({ human, remaining, selectedRank, scheme, onSelect }: Props) {
   const color = human === Player.Red ? "red" : "blue";
   return (
-    <div className="tray" role="listbox" aria-label="Pieces to place">
+    <div className="tray" role="group" aria-label="Pieces to place">
       {SETUP_RANK_ORDER.map((rank) => {
         const count = remaining[rank];
         if (count <= 0) return null;
@@ -21,8 +21,7 @@ export function SetupTray({ human, remaining, selectedRank, scheme, onSelect }: 
           <button
             key={rank}
             type="button"
-            role="option"
-            aria-selected={active}
+            aria-pressed={active}
             className={`tray-item${active ? " active" : ""}`}
             onClick={() => {
               onSelect(rank);

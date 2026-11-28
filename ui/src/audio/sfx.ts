@@ -1,13 +1,40 @@
 type SfxKind = "select" | "place" | "move" | "combat" | "win" | "lose" | "ui";
 
+type AudioContextCtor = new () => AudioContext;
+
 let ctx: AudioContext | null = null;
 let muted = false;
+let audioUnavailable = false;
+
+function resolveAudioContextCtor(): AudioContextCtor | null {
+  if (typeof window === "undefined") return null;
+  const win = window as Window & {
+    AudioContext?: AudioContextCtor;
+    webkitAudioContext?: AudioContextCtor;
+  };
+  const candidates: unknown[] = [win.AudioContext, win.webkitAudioContext];
+  for (const candidate of candidates) {
+    if (typeof candidate === "function") return candidate as AudioContextCtor;
+  }
+  return null;
+}
 
 function audio(): AudioContext | null {
-  if (muted || typeof window === "undefined") return null;
-  ctx ??= new AudioContext();
-  if (ctx.state === "suspended") void ctx.resume();
-  return ctx;
+  if (muted || audioUnavailable) return null;
+  try {
+    const AC = resolveAudioContextCtor();
+    if (!AC) {
+      audioUnavailable = true;
+      return null;
+    }
+    ctx ??= new AC();
+    if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
+    return ctx;
+  } catch {
+    audioUnavailable = true;
+    ctx = null;
+    return null;
+  }
 }
 
 function tone(
@@ -17,20 +44,24 @@ function tone(
   gain = 0.08,
   when = 0,
 ): void {
-  const ac = audio();
-  if (!ac) return;
-  const t0 = ac.currentTime + when;
-  const osc = ac.createOscillator();
-  const g = ac.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(frequency, t0);
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
-  osc.connect(g);
-  g.connect(ac.destination);
-  osc.start(t0);
-  osc.stop(t0 + duration + 0.02);
+  try {
+    const ac = audio();
+    if (!ac) return;
+    const t0 = ac.currentTime + when;
+    const osc = ac.createOscillator();
+    const g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g);
+    g.connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  } catch {
+    audioUnavailable = true;
+  }
 }
 
 export function setMuted(next: boolean): void {

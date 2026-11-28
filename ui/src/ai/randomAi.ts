@@ -1,10 +1,4 @@
-import {
-  applyMove,
-  getAllLegalMoves,
-  type Coord,
-  type GameState,
-  type Player,
-} from "@stratego/engine";
+import { getAllLegalMoves, type Coord, type GameState, type Player } from "@stratego/engine";
 
 export type ChosenMove = { from: Coord; to: Coord };
 
@@ -20,11 +14,4 @@ export function chooseRandomMove(state: GameState, player: Player): ChosenMove |
   if (flat.length === 0) return null;
   const pick = flat[Math.floor(Math.random() * flat.length)];
   return pick ?? null;
-}
-
-export function applyRandomAiMove(state: GameState, player: Player): GameState {
-  const choice = chooseRandomMove(state, player);
-  if (!choice) return state;
-  const result = applyMove(state, choice.from, choice.to);
-  return result.ok ? result.value : state;
 }

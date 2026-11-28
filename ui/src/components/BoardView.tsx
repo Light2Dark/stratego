@@ -1,15 +1,16 @@
 import {
   BOARD_SIZE,
-  Player,
   coordKey,
   coordsEqual,
+  isInSetupZone,
   type Board,
+  type Cell,
   type Coord,
   type MoveEvent,
   type Player as PlayerId,
 } from "@stratego/engine";
 import { useMemo } from "react";
-import type { LabelScheme } from "../ranks.js";
+import { rankName, type LabelScheme } from "../ranks.js";
 import { PieceToken } from "./PieceToken.js";
 
 type Props = {
@@ -55,11 +56,12 @@ export function BoardView({
       const isAttack =
         isLegal && cell.kind === "piece" && cell.piece.owner !== human;
       const checker = (row + col) % 2 === 0 ? "light" : "dark";
-      const inSetup =
-        setupHighlight &&
-        ((human === Player.Red && row >= 6) || (human === Player.Blue && row <= 3));
+      const inSetup = setupHighlight && isInSetupZone(human, coord);
       const isMoving = animKey === key;
       const isHit = hitKey === key;
+      const revealed =
+        cell.kind === "piece" &&
+        (cell.piece.owner === human || revealedIds.has(cell.piece.id));
 
       cells.push(
         <button
@@ -75,7 +77,7 @@ export function BoardView({
           ]
             .filter(Boolean)
             .join(" ")}
-          aria-label={`Row ${row + 1}, column ${col + 1}`}
+          aria-label={cellAriaLabel(coord, cell, human, revealed)}
           disabled={isLake}
           onClick={() => {
             if (!isLake) onCell(coord);
@@ -87,9 +89,7 @@ export function BoardView({
               rank={cell.piece.rank}
               owner={cell.piece.owner}
               scheme={scheme}
-              revealed={
-                cell.piece.owner === human || revealedIds.has(cell.piece.id)
-              }
+              revealed={revealed}
               moving={isMoving}
               hit={isHit}
             />
@@ -101,7 +101,7 @@ export function BoardView({
 
   return (
     <div className="board-shell">
-      <div className="board" role="grid" aria-label="Stratego board">
+      <div className="board" role="group" aria-label="Stratego board">
         {cells}
         {lastMove?.combat && moveStamp ? (
           <div
@@ -116,4 +116,18 @@ export function BoardView({
       </div>
     </div>
   );
+}
+
+function cellAriaLabel(
+  coord: Coord,
+  cell: Cell,
+  human: PlayerId,
+  revealed: boolean,
+): string {
+  const base = `Row ${coord.row + 1}, column ${coord.col + 1}`;
+  if (cell.kind === "lake") return `${base}, lake`;
+  if (cell.kind === "empty") return `${base}, empty`;
+  const side = cell.piece.owner === human ? "your" : "opponent";
+  if (!revealed) return `${base}, ${side} piece, hidden`;
+  return `${base}, ${side} ${rankName(cell.piece.rank)}`;
 }

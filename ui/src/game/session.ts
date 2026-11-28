@@ -4,13 +4,14 @@ import {
   Player,
   allSetupSquares,
   applyMove,
-  autoPlaceClassicArmy,
+  classicArmyRanks,
   clearPlacement,
   confirmSetup,
   countRanksOnBoard,
   createGame,
   getCell,
   getLegalMoves,
+  hasLegalMoves,
   isInSetupZone,
   isSetupComplete,
   opponentOf,
@@ -89,13 +90,46 @@ export function remainingRanks(session: Session): Record<Rank, number> {
   return out;
 }
 
+function shuffleInPlace(items: unknown[]): void {
+  for (let i = items.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const a = items[i];
+    const b = items[j];
+    if (a === undefined || b === undefined) continue;
+    items[i] = b;
+    items[j] = a;
+  }
+}
+
+/** Random classic army for AI — ranks and squares are shuffled. */
+function autoPlaceShuffledArmy(state: GameState, player: PlayerId): GameState | null {
+  const ranks = classicArmyRanks();
+  shuffleInPlace(ranks);
+  const coords = allSetupSquares(player).filter(
+    (c) => getCell(state.board, c)?.kind === "empty",
+  );
+  shuffleInPlace(coords);
+  if (coords.length < ranks.length) return null;
+
+  let next = state;
+  for (let i = 0; i < ranks.length; i += 1) {
+    const coord = coords[i];
+    const rank = ranks[i];
+    if (!coord || !rank) return null;
+    const result = placePiece(next, player, coord, rank);
+    if (!result.ok) return null;
+    next = result.value;
+  }
+  return next;
+}
+
 export function beginMatch(session: Session): Session | null {
   if (!humanSetupReady(session)) return null;
   const ai = opponentOf(session.human);
   let state = session.state;
-  const placed = autoPlaceClassicArmy(state, ai);
-  if (!placed.ok) return null;
-  state = placed.value;
+  const placed = autoPlaceShuffledArmy(state, ai);
+  if (!placed) return null;
+  state = placed;
 
   const humanConfirm = confirmSetup(state, session.human);
   if (!humanConfirm.ok) return null;
@@ -104,6 +138,14 @@ export function beginMatch(session: Session): Session | null {
   const aiConfirm = confirmSetup(state, ai);
   if (!aiConfirm.ok) return null;
   state = aiConfirm.value;
+
+  if (state.phase === "playing" && !hasLegalMoves(state, state.turn)) {
+    state = {
+      ...state,
+      phase: "finished",
+      result: { winner: opponentOf(state.turn), reason: "no_legal_moves" },
+    };
+  }
 
   return {
     ...session,

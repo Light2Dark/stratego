@@ -8,8 +8,8 @@
   "scripts": {
     "build:engine": "npm run build -w @stratego/engine",
     "dev": "npm run build:engine && npm run dev -w @stratego/ui",
-    "check": "npm run check -w @stratego/engine && npm run check -w @stratego/ui",
-    "check:ui": "npm run check -w @stratego/ui"
+    "check": "npm run check -w @stratego/engine && npm run build:engine && npm run check -w @stratego/ui",
+    "check:ui": "npm run build:engine && npm run check -w @stratego/ui"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
