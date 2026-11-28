@@ -32,8 +32,9 @@ export function PieceToken({
   const faceRank = revealed ? rank : null;
   const label = faceRank !== null ? rankLabel(faceRank, scheme) : "";
 
+  // Span so the token can nest inside <button> (tray) without invalid HTML.
   return (
-    <div
+    <span
       className={`piece ${color}${faceRank !== null ? "" : " hidden-face"}${moving ? " moving" : ""}${hit ? " hit" : ""}${hasMoved ? " moved" : ""}${hasNote ? " noted" : ""} size-${size}`}
       aria-hidden
     >
@@ -43,6 +44,6 @@ export function PieceToken({
       {faceRank !== null ? <span className="rank-badge">{label}</span> : null}
       {hasMoved ? <span className="moved-mark" title="Has moved" /> : null}
       {hasNote ? <span className="note-mark" title="Has note" /> : null}
-    </div>
+    </span>
   );
 }

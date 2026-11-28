@@ -17,16 +17,18 @@ export function SetupTray({ human, remaining, selectedRank, scheme, onSelect }: 
         const count = remaining[rank];
         if (count <= 0) return null;
         const active = selectedRank === rank;
+        const name = rankName(rank);
         return (
           <button
             key={rank}
             type="button"
             aria-pressed={active}
+            aria-label={`${name}, ${count} remaining`}
             className={`tray-item${active ? " active" : ""}`}
             onClick={() => {
               onSelect(rank);
             }}
-            title={rankName(rank)}
+            title={name}
           >
             <PieceToken
               rank={rank}
@@ -35,7 +37,9 @@ export function SetupTray({ human, remaining, selectedRank, scheme, onSelect }: 
               revealed
               size="tray"
             />
-            <span className="count">×{count}</span>
+            <span className="count" aria-hidden>
+              ×{count}
+            </span>
           </button>
         );
       })}
