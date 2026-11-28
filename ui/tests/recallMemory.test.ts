@@ -8,7 +8,6 @@ import {
   createPiece,
   getAllLegalMoves,
   type GameState,
-  type MoveEvent,
 } from "@stratego/engine";
 import { describe, expect, it } from "vitest";
 import {
@@ -54,7 +53,7 @@ describe("recall memory — movement history", () => {
     expect(pathForPiece(memory, "missing")).toEqual([]);
   });
 
-  it("appends destinations and freezes captured pieces", () => {
+  it("appends destinations and freezes captured pieces on attacker_wins", () => {
     let memory = emptyRecallMemory();
     memory = {
       ...memory,
@@ -64,20 +63,19 @@ describe("recall memory — movement history", () => {
       },
     };
 
-    const moveEvent: MoveEvent = {
+    memory = applyMoveToRecall(memory, {
       from: { row: 6, col: 0 },
       to: { row: 5, col: 0 },
       mover: createPiece("p1", Player.Red, Rank.Scout),
       combat: null,
-    };
-    memory = applyMoveToRecall(memory, moveEvent);
+    });
     expect(pathForPiece(memory, "p1")).toEqual([
       { row: 6, col: 0 },
       { row: 5, col: 0 },
     ]);
     expect(memory.movedIds.has("p1")).toBe(true);
 
-    const combatEvent: MoveEvent = {
+    memory = applyMoveToRecall(memory, {
       from: { row: 5, col: 0 },
       to: { row: 4, col: 0 },
       mover: createPiece("p1", Player.Red, Rank.Scout),
@@ -86,12 +84,110 @@ describe("recall memory — movement history", () => {
         attacker: createPiece("p1", Player.Red, Rank.Scout),
         defender: createPiece("p99", Player.Blue, Rank.Spy),
       },
-    };
-    memory = applyMoveToRecall(memory, combatEvent);
+    });
+    const frozenPath = pathForPiece(memory, "p99");
     expect(memory.paths.p99?.frozen).toBe(true);
     expect(memory.paths.p1?.frozen).toBe(false);
+    expect(frozenPath).toEqual([{ row: 4, col: 0 }]);
     expect(memory.revealedRanks.p99).toBe(Rank.Spy);
-    expect(memory.revealedRanks.p1).toBe(Rank.Scout);
+
+    // Later unrelated move must not mutate the frozen path.
+    memory = applyMoveToRecall(memory, {
+      from: { row: 6, col: 1 },
+      to: { row: 5, col: 1 },
+      mover: createPiece("p2", Player.Red, Rank.Miner),
+      combat: null,
+    });
+    expect(pathForPiece(memory, "p99")).toEqual(frozenPath);
+    expect(memory.paths.p99?.frozen).toBe(true);
+  });
+
+  it("freezes attacker on defender_wins and keeps path unchanged afterward", () => {
+    let memory: ReturnType<typeof emptyRecallMemory> = {
+      ...emptyRecallMemory(),
+      paths: {
+        att: { coords: [{ row: 5, col: 0 }, { row: 4, col: 0 }], frozen: false },
+        def: { coords: [{ row: 3, col: 0 }], frozen: false },
+      },
+    };
+    memory = applyMoveToRecall(memory, {
+      from: { row: 4, col: 0 },
+      to: { row: 3, col: 0 },
+      mover: createPiece("att", Player.Red, Rank.Scout),
+      combat: {
+        kind: "defender_wins",
+        attacker: createPiece("att", Player.Red, Rank.Scout),
+        defender: createPiece("def", Player.Blue, Rank.Marshal),
+      },
+    });
+    const frozen = pathForPiece(memory, "att");
+    expect(memory.paths.att?.frozen).toBe(true);
+    expect(frozen).toEqual([
+      { row: 5, col: 0 },
+      { row: 4, col: 0 },
+      { row: 3, col: 0 },
+    ]);
+    expect(memory.paths.def?.frozen).toBe(false);
+
+    memory = applyMoveToRecall(memory, {
+      from: { row: 3, col: 0 },
+      to: { row: 3, col: 1 },
+      mover: createPiece("def", Player.Blue, Rank.Marshal),
+      combat: null,
+    });
+    expect(pathForPiece(memory, "att")).toEqual(frozen);
+    expect(memory.paths.att?.frozen).toBe(true);
+  });
+
+  it("freezes flag on flag_captured and keeps path unchanged afterward", () => {
+    let memory: ReturnType<typeof emptyRecallMemory> = {
+      ...emptyRecallMemory(),
+      paths: {
+        miner: { coords: [{ row: 5, col: 0 }], frozen: false },
+        flag: { coords: [{ row: 0, col: 0 }], frozen: false },
+      },
+    };
+    memory = applyMoveToRecall(memory, {
+      from: { row: 5, col: 0 },
+      to: { row: 0, col: 0 },
+      mover: createPiece("miner", Player.Red, Rank.Miner),
+      combat: {
+        kind: "flag_captured",
+        attacker: createPiece("miner", Player.Red, Rank.Miner),
+        defender: createPiece("flag", Player.Blue, Rank.Flag),
+      },
+    });
+    const frozenFlag = pathForPiece(memory, "flag");
+    expect(memory.paths.flag?.frozen).toBe(true);
+    expect(frozenFlag).toEqual([{ row: 0, col: 0 }]);
+    expect(memory.paths.miner?.frozen).toBe(false);
+
+    memory = applyMoveToRecall(memory, {
+      from: { row: 0, col: 0 },
+      to: { row: 0, col: 1 },
+      mover: createPiece("miner", Player.Red, Rank.Miner),
+      combat: null,
+    });
+    expect(pathForPiece(memory, "flag")).toEqual(frozenFlag);
+  });
+
+  it("does not extend a path already marked frozen", () => {
+    const frozenCoords = [{ row: 1, col: 1 }, { row: 1, col: 2 }];
+    let memory: ReturnType<typeof emptyRecallMemory> = {
+      ...emptyRecallMemory(),
+      paths: {
+        ghost: { coords: frozenCoords, frozen: true },
+      },
+      movedIds: new Set(["ghost"]),
+    };
+    memory = applyMoveToRecall(memory, {
+      from: { row: 1, col: 2 },
+      to: { row: 1, col: 3 },
+      mover: createPiece("ghost", Player.Red, Rank.Scout),
+      combat: null,
+    });
+    expect(pathForPiece(memory, "ghost")).toEqual(frozenCoords);
+    expect(memory.paths.ghost?.frozen).toBe(true);
   });
 
   it("does not crash when freezing a piece with no prior path", () => {

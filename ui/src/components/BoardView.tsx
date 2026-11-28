@@ -2,6 +2,7 @@ import {
   BOARD_SIZE,
   coordKey,
   coordsEqual,
+  forEachPiece,
   isInSetupZone,
   type Board,
   type Cell,
@@ -57,11 +58,20 @@ export function BoardView({
   const animKey = lastMove ? coordKey(lastMove.to) : null;
   const hitKey = lastMove?.combat ? coordKey(lastMove.to) : null;
 
-  const [inspectId, setInspectId] = useState<string | null>(null);
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const longTimer = useRef<number | null>(null);
   /** Cell key whose long-press should swallow only the following same-cell click. */
   const suppressClickKey = useRef<string | null>(null);
   const suppressClearTimer = useRef<number | null>(null);
+
+  const piecesById = useMemo(() => {
+    const map = new Map<string, Piece>();
+    forEachPiece(board, (_coord, piece) => {
+      map.set(piece.id, piece);
+    });
+    return map;
+  }, [board]);
 
   const clearLongTimer = useCallback(() => {
     if (longTimer.current !== null) {
@@ -82,22 +92,19 @@ export function BoardView({
     }, 0);
   }, []);
 
-  const tryInspect = useCallback(
-    (piece: Piece | null) => {
-      if (!piece) {
-        setInspectId(null);
-        return;
-      }
-      if (!canShowMovementHistory(toggles, piece, human, recall)) {
-        setInspectId(null);
-        return;
-      }
-      setInspectId(piece.id);
+  const eligibleId = useCallback(
+    (pieceId: string | null): string | null => {
+      if (!pieceId) return null;
+      const piece = piecesById.get(pieceId);
+      if (!piece) return null;
+      if (!canShowMovementHistory(toggles, piece, human, recall)) return null;
+      return pieceId;
     },
-    [toggles, human, recall],
+    [piecesById, toggles, human, recall],
   );
 
-  const trailPath = inspectId ? pathForPiece(recall, inspectId) : [];
+  const activeInspectId = eligibleId(hoverId) ?? eligibleId(focusId);
+  const trailPath = activeInspectId ? pathForPiece(recall, activeInspectId) : [];
 
   const cells = [];
   for (let row = 0; row < BOARD_SIZE; row++) {
@@ -133,7 +140,7 @@ export function BoardView({
             isLegal ? "legal" : "",
             isAttack ? "attack" : "",
             inSetup ? "setup-zone" : "",
-            inspectId && piece?.id === inspectId ? "inspecting" : "",
+            activeInspectId && piece?.id === activeInspectId ? "inspecting" : "",
           ]
             .filter(Boolean)
             .join(" ")}
@@ -148,23 +155,17 @@ export function BoardView({
             if (!isLake) onCell(coord);
           }}
           onPointerEnter={() => {
-            if (inspectPiece) tryInspect(inspectPiece);
+            setHoverId(inspectPiece ? inspectPiece.id : null);
           }}
           onPointerLeave={() => {
             clearLongTimer();
-            if (inspectPiece) {
-              const id = inspectPiece.id;
-              setInspectId((cur) => (cur === id ? null : cur));
-            }
+            setHoverId((cur) => (inspectPiece && cur === inspectPiece.id ? null : cur));
           }}
           onFocus={() => {
-            if (inspectPiece) tryInspect(inspectPiece);
+            if (inspectPiece) setFocusId(inspectPiece.id);
           }}
           onBlur={() => {
-            if (inspectPiece) {
-              const id = inspectPiece.id;
-              setInspectId((cur) => (cur === id ? null : cur));
-            }
+            setFocusId((cur) => (inspectPiece && cur === inspectPiece.id ? null : cur));
           }}
           onPointerDown={(e) => {
             if (!inspectPiece || e.pointerType === "mouse") return;
@@ -173,7 +174,7 @@ export function BoardView({
             suppressClickKey.current = null;
             longTimer.current = window.setTimeout(() => {
               suppressClickKey.current = key;
-              tryInspect(target);
+              setFocusId(target.id);
               longTimer.current = null;
             }, LONG_PRESS_MS);
           }}
