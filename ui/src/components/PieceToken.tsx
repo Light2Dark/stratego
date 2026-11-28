@@ -8,7 +8,7 @@ type Props = {
   revealed: boolean;
   moving?: boolean;
   hit?: boolean;
-  /** Clear non-bomb mark after the piece’s first move (recall toggle). */
+  /** When true, show the recall “has moved” corner mark (display only). */
   hasMoved?: boolean;
 };
 
