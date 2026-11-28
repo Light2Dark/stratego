@@ -50,7 +50,7 @@ export function scoreMove(
         score += 2_000 + MATERIAL[target.rank] * 40 - MATERIAL[mover.rank] * 4;
         break;
       case "both_die":
-        // Equal-rank trade: only worth it for mid/low pieces, never Marshal/General.
+        // Equal-rank trades are discouraged vs quiet progress (always negative vs forward steps).
         score += MATERIAL[target.rank] * 8 - MATERIAL[mover.rank] * 20;
         break;
       case "defender_wins":

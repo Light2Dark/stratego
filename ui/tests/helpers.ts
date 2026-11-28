@@ -15,13 +15,16 @@ export function playingBoard(
   turn: PlayerId = Player.Red,
 ): GameState {
   const used = new Set<string>();
+  for (const p of pieces) {
+    if (p.id !== undefined) {
+      if (used.has(p.id)) throw new Error(`Duplicate piece id: ${p.id}`);
+      used.add(p.id);
+    }
+  }
+
   let nextId = 1;
   const alloc = (preferred?: string): string => {
-    if (preferred) {
-      if (used.has(preferred)) throw new Error(`Duplicate id ${preferred}`);
-      used.add(preferred);
-      return preferred;
-    }
+    if (preferred) return preferred;
     let id = `t${nextId++}`;
     while (used.has(id)) id = `t${nextId++}`;
     used.add(id);

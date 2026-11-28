@@ -33,10 +33,4 @@ export default tseslint.config(
   {
     ignores: ["dist/**", "eslint.config.js", "vite.config.ts", "vitest.config.ts"],
   },
-  {
-    files: ["tests/**/*.ts"],
-    rules: {
-      "@typescript-eslint/no-unsafe-assignment": "off",
-    },
-  },
 );

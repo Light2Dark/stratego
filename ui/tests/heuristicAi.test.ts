@@ -2,6 +2,7 @@ import {
   Player,
   Rank,
   createGame,
+  getLegalMoves,
   isSetupComplete,
   opponentOf,
 } from "@stratego/engine";
@@ -47,6 +48,9 @@ describe("heuristic move scoring", () => {
     expect(generalHit && scoutHit).toBeTruthy();
     if (!generalHit || !scoutHit) return;
     expect(generalHit.score).toBeGreaterThan(scoutHit.score);
+
+    const choice = chooseHeuristicMove(state, Player.Red);
+    expect(choice).toEqual({ from: { row: 5, col: 0 }, to: { row: 4, col: 0 } });
   });
 
   it("avoids attacking a bomb with a non-miner", () => {
@@ -141,7 +145,12 @@ describe("heuristic move scoring", () => {
     );
     const choice = chooseHeuristicMove(state, Player.Red);
     expect(choice).not.toBeNull();
-    expect(choice?.from).toEqual({ row: 8, col: 0 });
+    if (!choice) return;
+    expect(choice.from).toEqual({ row: 8, col: 0 });
+    const legal = getLegalMoves(state, choice.from);
+    expect(legal.some((m) => m.to.row === choice.to.row && m.to.col === choice.to.col)).toBe(
+      true,
+    );
   });
 
   it("returns null when the player has no legal moves", () => {

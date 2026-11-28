@@ -31,7 +31,7 @@ Swappable opponents behind `MoveAi` / `SetupAi`:
 | `heuristicMoveAi` / `defaultMoveAi` | Prefer flag takes, winning high-value captures, miner↔bomb; avoid known suicides |
 | `randomMoveAi` | Uniform random legal move (baseline / fallback) |
 | `heuristicSetupAi` / `defaultSetupAi` | Flag on back row, bombs nearby, officers forward |
-| `shuffledSetupAi` | Fully shuffled legal army |)
+| `shuffledSetupAi` | Fully shuffled legal army |
 
 ## Play flow
 
