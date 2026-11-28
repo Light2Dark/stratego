@@ -1,5 +1,6 @@
 import {
   coordsEqual,
+  forEachPiece,
   getPieceAt,
   type Coord,
   type Player as PlayerId,
@@ -12,6 +13,7 @@ import {
   CombatRevealBanner,
   type CombatRevealData,
 } from "./components/CombatReveal.js";
+import { NotesPanel } from "./components/NotesPanel.js";
 import { SettingsBar } from "./components/SettingsBar.js";
 import { SetupTray } from "./components/SetupTray.js";
 import { SidePicker } from "./components/SidePicker.js";
@@ -30,12 +32,15 @@ import {
   startSession,
   type Session,
 } from "./game/session.js";
-import type { LabelScheme } from "./ranks.js";
+import { rankName, type LabelScheme } from "./ranks.js";
 import {
   DEFAULT_RECALL_TOGGLES,
   applyMoveToRecall,
   emptyRecallMemory,
+  pieceNoteFor,
   seedRecallFromBoard,
+  setGameNote,
+  setPieceNote,
   type RecallMemory,
   type RecallToggles,
 } from "./recall/index.js";
@@ -57,6 +62,7 @@ export function App() {
   /** Brief fog lift only during the combat reveal beat — not permanent recall. */
   const [flashReveal, setFlashReveal] = useState<ReadonlySet<string>>(() => new Set());
   const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
+  const [notePieceId, setNotePieceId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
   const sessionRef = useRef<Session | null>(null);
@@ -83,6 +89,7 @@ export function App() {
     setFlashReveal(new Set());
     setCombatReveal(null);
     setRecall(emptyRecallMemory());
+    setNotePieceId(null);
     lastRecallMove.current = null;
     setMessage("");
   }, []);
@@ -198,6 +205,7 @@ export function App() {
             playSfx("select");
             setSession(cleared);
             setSelectedRank(piece.rank);
+            setNotePieceId(piece.id);
             setMessage("Picked up — tap a square to place.");
           }
           return;
@@ -263,6 +271,7 @@ export function App() {
 
       if (piece && piece.owner === session.human) {
         setSelected(coord);
+        setNotePieceId(piece.id);
         playSfx("select");
         const targets = legalTargets(session, coord);
         setMessage(
@@ -277,6 +286,26 @@ export function App() {
     },
     [session, selectedRank, selected, combatReveal, openCombatReveal],
   );
+
+  const notePieceLabel = useMemo(() => {
+    if (!session || !notePieceId || !toggles.notes) return null;
+    let label = "Removed piece";
+    forEachPiece(session.state.board, (coord, piece) => {
+      if (piece.id !== notePieceId) return;
+      const permanentlyKnown = Object.prototype.hasOwnProperty.call(
+        recall.revealedRanks,
+        piece.id,
+      );
+      const revealed =
+        piece.owner === session.human ||
+        flashReveal.has(piece.id) ||
+        (toggles.permanentReveals && permanentlyKnown);
+      const side = piece.owner === session.human ? "Your" : "Opponent";
+      const who = revealed ? rankName(piece.rank) : "piece";
+      label = `${side} ${who} · r${coord.row + 1}c${coord.col + 1}`;
+    });
+    return label;
+  }, [session, notePieceId, toggles.notes, toggles.permanentReveals, recall, flashReveal]);
 
   if (phase === "pick" || !session) {
     return (
@@ -402,8 +431,28 @@ export function App() {
             recall={recall}
             toggles={toggles}
             onCell={onCell}
+            onNoteTarget={toggles.notes ? setNotePieceId : undefined}
           />
         </div>
+
+        {toggles.notes ? (
+          <NotesPanel
+            gameNote={recall.gameNote}
+            onGameNote={(note) => {
+              setRecall((prev) => setGameNote(prev, note));
+            }}
+            pieceLabel={notePieceLabel}
+            pieceNote={notePieceId ? pieceNoteFor(recall, notePieceId) : ""}
+            onPieceNote={(note) => {
+              if (!notePieceId) return;
+              setRecall((prev) => setPieceNote(prev, notePieceId, note));
+            }}
+            onClearPieceNote={() => {
+              if (!notePieceId) return;
+              setRecall((prev) => setPieceNote(prev, notePieceId, ""));
+            }}
+          />
+        ) : null}
 
         {session.mode === "setup" && remaining ? (
           <SetupTray

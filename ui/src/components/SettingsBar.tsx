@@ -75,6 +75,16 @@ export function SettingsBar({
         />
         Permanent reveals
       </label>
+      <label title="Attach private notes to pieces or the game">
+        <input
+          type="checkbox"
+          checked={toggles.notes}
+          onChange={(e) => {
+            onToggles({ ...toggles, notes: e.target.checked });
+          }}
+        />
+        Notes
+      </label>
     </div>
   );
 }

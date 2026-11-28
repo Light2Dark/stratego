@@ -130,6 +130,19 @@ export function setGameNote(memory: RecallMemory, note: string): RecallMemory {
   return { ...memory, gameNote: note.slice(0, 500) };
 }
 
+/** Display-only: underlying piece notes persist when the toggle is off. */
+export function shouldShowNoteMark(
+  toggles: RecallToggles,
+  memory: RecallMemory,
+  pieceId: string,
+): boolean {
+  return toggles.notes && Object.prototype.hasOwnProperty.call(memory.pieceNotes, pieceId);
+}
+
+export function pieceNoteFor(memory: RecallMemory, pieceId: string): string {
+  return memory.pieceNotes[pieceId] ?? "";
+}
+
 export function knownRank(
   memory: RecallMemory,
   pieceId: string,

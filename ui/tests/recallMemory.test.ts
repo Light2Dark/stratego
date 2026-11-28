@@ -16,8 +16,12 @@ import {
   emptyRecallMemory,
   knownRank,
   pathForPiece,
+  pieceNoteFor,
   seedRecallFromBoard,
+  setGameNote,
+  setPieceNote,
   shouldShowMovedMark,
+  shouldShowNoteMark,
   type RecallToggles,
 } from "../src/recall/index.js";
 
@@ -291,5 +295,26 @@ describe("recall memory — movement history", () => {
     expect(path[0]).toEqual(from);
     expect(path.at(-1)).toEqual(to);
     expect(memory.movedIds.has(event.mover.id)).toBe(true);
+  });
+
+  it("stores editable piece and game notes without clearing when toggle is off", () => {
+    let memory = emptyRecallMemory();
+    memory = setPieceNote(memory, "p1", "  likely scout  ");
+    memory = setGameNote(memory, "Protect the left flank");
+    expect(pieceNoteFor(memory, "p1")).toBe("likely scout");
+    expect(memory.gameNote).toBe("Protect the left flank");
+    expect(shouldShowNoteMark(togglesOn, memory, "p1")).toBe(false);
+    expect(
+      shouldShowNoteMark({ ...togglesOn, notes: true }, memory, "p1"),
+    ).toBe(true);
+    memory = setPieceNote(memory, "p1", "   ");
+    expect(pieceNoteFor(memory, "p1")).toBe("");
+    expect(Object.prototype.hasOwnProperty.call(memory.pieceNotes, "p1")).toBe(
+      false,
+    );
+    memory = setPieceNote(memory, "p2", "x".repeat(200));
+    expect(pieceNoteFor(memory, "p2").length).toBe(120);
+    memory = setGameNote(memory, "y".repeat(600));
+    expect(memory.gameNote.length).toBe(500);
   });
 });

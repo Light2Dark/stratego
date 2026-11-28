@@ -19,6 +19,7 @@ import {
   knownRank,
   pathForPiece,
   shouldShowMovedMark,
+  shouldShowNoteMark,
   type RecallMemory,
   type RecallToggles,
 } from "../recall/index.js";
@@ -38,6 +39,8 @@ type Props = {
   recall: RecallMemory;
   toggles: RecallToggles;
   onCell: (coord: Coord) => void;
+  /** When Notes is on, focus/long-press/select targets this piece for annotation. */
+  onNoteTarget?: ((pieceId: string) => void) | undefined;
 };
 
 export function BoardView({
@@ -52,6 +55,7 @@ export function BoardView({
   recall,
   toggles,
   onCell,
+  onNoteTarget,
 }: Props) {
   const legalKeys = useMemo(() => new Set(legal.map(coordKey)), [legal]);
   const moveStamp = lastMove
@@ -137,6 +141,8 @@ export function BoardView({
       const inspectPiece = historyEligible ? piece : null;
       const showMoved =
         piece !== null && shouldShowMovedMark(toggles, recall, piece.id);
+      const showNote =
+        piece !== null && shouldShowNoteMark(toggles, recall, piece.id);
 
       cells.push(
         <button
@@ -160,6 +166,7 @@ export function BoardView({
             revealed,
             historyEligible,
             showMoved,
+            showNote,
           )}
           disabled={isLake}
           onClick={() => {
@@ -179,18 +186,29 @@ export function BoardView({
           }}
           onFocus={() => {
             if (inspectPiece) setFocusId(inspectPiece.id);
+            if (toggles.notes && piece) onNoteTarget?.(piece.id);
           }}
           onBlur={() => {
             setFocusId((cur) => (inspectPiece && cur === inspectPiece.id ? null : cur));
           }}
           onPointerDown={(e) => {
-            if (!inspectPiece || e.pointerType === "mouse") return;
-            const target = inspectPiece;
+            const historyTarget = inspectPiece;
+            const noteTarget = toggles.notes ? piece : null;
+            if (!historyTarget && !noteTarget) return;
+            if (e.pointerType === "mouse" && !noteTarget) return;
+            // Mouse: notes can latch on press so opponent pieces are annotatable
+            // without blocking the subsequent click-to-move on own pieces.
+            if (e.pointerType === "mouse" && noteTarget) {
+              onNoteTarget?.(noteTarget.id);
+              return;
+            }
+            if (e.pointerType === "mouse") return;
             clearLongTimer();
             suppressClickKey.current = null;
             longTimer.current = window.setTimeout(() => {
               suppressClickKey.current = key;
-              setFocusId(target.id);
+              if (historyTarget) setFocusId(historyTarget.id);
+              if (noteTarget) onNoteTarget?.(noteTarget.id);
               longTimer.current = null;
             }, LONG_PRESS_MS);
           }}
@@ -213,6 +231,7 @@ export function BoardView({
               moving={isMoving}
               hit={isHit}
               hasMoved={showMoved}
+              hasNote={showNote}
             />
           ) : null}
         </button>,
@@ -247,6 +266,7 @@ function cellAriaLabel(
   revealed: boolean,
   historyEligible: boolean,
   hasMoved: boolean,
+  hasNote: boolean,
 ): string {
   const base = `Row ${coord.row + 1}, column ${coord.col + 1}`;
   if (cell.kind === "lake") return `${base}, lake`;
@@ -254,6 +274,7 @@ function cellAriaLabel(
   const side = cell.piece.owner === human ? "your" : "opponent";
   const hist = historyEligible ? ", movement history available" : "";
   const moved = hasMoved ? ", has moved" : "";
-  if (!revealed) return `${base}, ${side} piece, hidden${moved}${hist}`;
-  return `${base}, ${side} ${rankName(cell.piece.rank)}${moved}${hist}`;
+  const note = hasNote ? ", has note" : "";
+  if (!revealed) return `${base}, ${side} piece, hidden${moved}${note}${hist}`;
+  return `${base}, ${side} ${rankName(cell.piece.rank)}${moved}${note}${hist}`;
 }
