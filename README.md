@@ -6,16 +6,22 @@ Browser Stratego (classic rules). Client-side play with a WASM-later-ready rules
 
 | Path | Role |
 | --- | --- |
-| [`engine/`](./engine) | Classic rules engine + unit tests (Milestone 1) |
+| [`engine/`](./engine) | Classic rules engine + unit tests |
+| [`ui/`](./ui) | Board + setup UI, polish, random legal AI |
 
-## Engine
+## Quick start
 
 ```bash
-cd engine
 npm install
-npm run check   # typecheck + lint + tests
+npm run build -w @stratego/engine
+npm run dev -w @stratego/ui
 ```
 
-## Status
+Open http://127.0.0.1:5173
 
-Milestone 1: classic rules engine (no UI yet).
+## Checks
+
+```bash
+npm run check -w @stratego/engine
+npm run check -w @stratego/ui
+```
