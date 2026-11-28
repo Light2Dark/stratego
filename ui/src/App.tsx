@@ -50,7 +50,10 @@ export function App() {
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
   const sessionRef = useRef<Session | null>(null);
-  sessionRef.current = session;
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
 
   const resetToPicker = useCallback(() => {
     aiEpoch.current += 1;
