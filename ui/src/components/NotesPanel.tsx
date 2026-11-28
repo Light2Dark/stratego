@@ -16,7 +16,7 @@ export function NotesPanel({
   onClearPieceNote,
 }: Props) {
   return (
-    <div className="notes-panel" aria-label="Private notes">
+    <div className="notes-panel" role="group" aria-label="Private notes">
       <label className="notes-field">
         <span className="notes-heading">Game note</span>
         <textarea

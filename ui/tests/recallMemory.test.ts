@@ -301,7 +301,8 @@ describe("recall memory — movement history", () => {
     let memory = emptyRecallMemory();
     memory = setPieceNote(memory, "p1", "  likely scout  ");
     memory = setGameNote(memory, "Protect the left flank");
-    expect(pieceNoteFor(memory, "p1")).toBe("likely scout");
+    // Raw text kept while editing (spaces not stripped mid-keystroke).
+    expect(pieceNoteFor(memory, "p1")).toBe("  likely scout  ");
     expect(memory.gameNote).toBe("Protect the left flank");
     expect(shouldShowNoteMark(togglesOn, memory, "p1")).toBe(false);
     expect(
@@ -316,5 +317,16 @@ describe("recall memory — movement history", () => {
     expect(pieceNoteFor(memory, "p2").length).toBe(120);
     memory = setGameNote(memory, "y".repeat(600));
     expect(memory.gameNote.length).toBe(500);
+  });
+
+  it("preserves notes when reseeding paths from the board", () => {
+    const state = startClassic();
+    let memory = emptyRecallMemory();
+    memory = setPieceNote(memory, "keep-me", "scout?");
+    memory = setGameNote(memory, "left file");
+    memory = seedRecallFromBoard(state.board, memory);
+    expect(Object.keys(memory.paths).length).toBe(80);
+    expect(pieceNoteFor(memory, "keep-me")).toBe("scout?");
+    expect(memory.gameNote).toBe("left file");
   });
 });
