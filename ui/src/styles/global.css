@@ -496,6 +496,85 @@ button:disabled {
   }
 }
 
+.combat-reveal {
+  text-align: center;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(180deg, rgba(40, 28, 18, 0.92), rgba(18, 22, 16, 0.92));
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--brass));
+  animation: combat-reveal-in 0.25s ease-out both;
+}
+
+.combat-reveal-title {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  font-size: 0.95rem;
+}
+
+.combat-reveal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.combat-reveal-piece {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 8rem;
+}
+
+.combat-reveal-piece .piece {
+  width: 2.4rem;
+  height: 2.8rem;
+  flex-shrink: 0;
+}
+
+.combat-reveal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-align: left;
+}
+
+.combat-reveal-meta strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.combat-reveal-vs {
+  font-family: var(--font-display);
+  color: var(--brass);
+  font-size: 0.85rem;
+}
+
+.combat-reveal-outcome {
+  margin: 0.55rem 0 0;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+@keyframes combat-reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .banner {
   text-align: center;
   padding: 0.85rem 1rem;

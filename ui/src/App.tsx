@@ -5,17 +5,13 @@ import {
   type Player as PlayerId,
   type Rank,
 } from "@stratego/engine";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playSfx } from "./audio/sfx.js";
 import { BoardView } from "./components/BoardView.js";
+import {
+  CombatRevealBanner,
+  type CombatRevealData,
+} from "./components/CombatReveal.js";
 import { SettingsBar } from "./components/SettingsBar.js";
 import { SetupTray } from "./components/SetupTray.js";
 import { SidePicker } from "./components/SidePicker.js";
@@ -39,6 +35,7 @@ import type { LabelScheme } from "./ranks.js";
 type UiPhase = "pick" | "play";
 
 const AI_DELAY_MS = 380;
+const COMBAT_REVEAL_MS = 1600;
 
 export function App() {
   const [phase, setPhase] = useState<UiPhase>("pick");
@@ -47,7 +44,9 @@ export function App() {
   const [selected, setSelected] = useState<Coord | null>(null);
   const [scheme, setScheme] = useState<LabelScheme>("default");
   const [muted, setMutedState] = useState(false);
-  const [revealed, setRevealed] = useState<ReadonlySet<string>>(() => new Set());
+  /** Brief fog lift only during the combat reveal beat — not permanent recall. */
+  const [flashReveal, setFlashReveal] = useState<ReadonlySet<string>>(() => new Set());
+  const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
 
@@ -57,11 +56,37 @@ export function App() {
     setSession(null);
     setSelected(null);
     setSelectedRank(null);
-    setRevealed(new Set());
+    setFlashReveal(new Set());
+    setCombatReveal(null);
     setMessage("");
   }, []);
 
+  const openCombatReveal = useCallback((next: Session): boolean => {
+    const combat = next.state.lastMove?.combat;
+    if (!combat) return false;
+    setCombatReveal({
+      attacker: combat.attacker,
+      defender: combat.defender,
+      kind: combat.kind,
+    });
+    setFlashReveal(new Set([combat.attacker.id, combat.defender.id]));
+    setMessage(combatMessage(combat.kind));
+    return true;
+  }, []);
+
   useEffect(() => {
+    if (!combatReveal) return;
+    const timer = window.setTimeout(() => {
+      setCombatReveal(null);
+      setFlashReveal(new Set());
+    }, COMBAT_REVEAL_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [combatReveal]);
+
+  useEffect(() => {
+    if (combatReveal) return;
     if (!session || session.mode !== "playing") return;
     if (session.state.turn === session.human) return;
 
@@ -77,15 +102,15 @@ export function App() {
         if (prev.state.lastMove !== pending.state.lastMove) return prev;
         return next;
       });
-      rememberCombat(next, setRevealed);
-      playSfx(next.state.lastMove?.combat ? "combat" : "move");
+      const hadCombat = openCombatReveal(next);
+      playSfx(hadCombat ? "combat" : "move");
       if (next.mode === "finished" && next.state.result) {
         setMessage(
           next.state.result.winner === next.human
             ? `You win — ${reasonText(next.state.result.reason)}.`
             : `Defeat — ${reasonText(next.state.result.reason)}.`,
         );
-      } else {
+      } else if (!hadCombat) {
         setMessage("Make a move.");
       }
     }, AI_DELAY_MS);
@@ -93,7 +118,7 @@ export function App() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [session]);
+  }, [session, combatReveal, openCombatReveal]);
 
   const onPickSide = useCallback((side: PlayerId) => {
     playSfx("ui");
@@ -111,8 +136,9 @@ export function App() {
 
   const legal = useMemo(() => {
     if (!session || !selected || session.mode !== "playing") return [];
+    if (combatReveal) return [];
     return legalTargets(session, selected);
-  }, [session, selected]);
+  }, [session, selected, combatReveal]);
 
   useEffect(() => {
     if (!session || session.mode !== "finished" || !session.state.result) return;
@@ -123,6 +149,7 @@ export function App() {
   const onCell = useCallback(
     (coord: Coord) => {
       if (!session) return;
+      if (combatReveal) return;
 
       if (session.mode === "setup") {
         const piece = getPieceAt(session.state, coord);
@@ -178,8 +205,8 @@ export function App() {
             setMessage("Illegal move.");
             return;
           }
-          playSfx(next.state.lastMove?.combat ? "combat" : "move");
-          rememberCombat(next, setRevealed);
+          const hadCombat = openCombatReveal(next);
+          playSfx(hadCombat ? "combat" : "move");
           setSession(next);
           setSelected(null);
           if (next.mode === "finished" && next.state.result) {
@@ -188,7 +215,7 @@ export function App() {
                 ? `You win — ${reasonText(next.state.result.reason)}.`
                 : `Defeat — ${reasonText(next.state.result.reason)}.`,
             );
-          } else {
+          } else if (!hadCombat) {
             setMessage("Opponent is thinking…");
           }
           return;
@@ -209,7 +236,7 @@ export function App() {
 
       setSelected(null);
     },
-    [session, selectedRank, selected],
+    [session, selectedRank, selected, combatReveal, openCombatReveal],
   );
 
   if (phase === "pick" || !session) {
@@ -232,9 +259,11 @@ export function App() {
       ? "Setup"
       : session.mode === "finished"
         ? "Game over"
-        : session.state.turn === session.human
-          ? "Your turn"
-          : "Opponent turn";
+        : combatReveal
+          ? "Combat"
+          : session.state.turn === session.human
+            ? "Your turn"
+            : "Opponent turn";
 
   return (
     <div className="app">
@@ -308,6 +337,10 @@ export function App() {
           </div>
         ) : null}
 
+        {combatReveal ? (
+          <CombatRevealBanner reveal={combatReveal} human={session.human} scheme={scheme} />
+        ) : null}
+
         <BoardView
           board={session.state.board}
           human={session.human}
@@ -316,7 +349,7 @@ export function App() {
           setupHighlight={session.mode === "setup"}
           lastMove={session.state.lastMove}
           scheme={scheme}
-          revealedIds={revealed}
+          revealedIds={flashReveal}
           onCell={onCell}
         />
 
@@ -349,16 +382,15 @@ function reasonText(reason: string): string {
   return reason.replaceAll("_", " ");
 }
 
-function rememberCombat(
-  next: Session,
-  setRevealedIds: Dispatch<SetStateAction<ReadonlySet<string>>>,
-): void {
-  const combat = next.state.lastMove?.combat;
-  if (!combat) return;
-  setRevealedIds((prev) => {
-    const copy = new Set(prev);
-    copy.add(combat.attacker.id);
-    copy.add(combat.defender.id);
-    return copy;
-  });
+function combatMessage(kind: CombatRevealData["kind"]): string {
+  switch (kind) {
+    case "attacker_wins":
+      return "Attacker wins — ranks shown briefly.";
+    case "defender_wins":
+      return "Defender wins — ranks shown briefly.";
+    case "both_die":
+      return "Equal ranks — both eliminated.";
+    case "flag_captured":
+      return "Flag captured!";
+  }
 }
