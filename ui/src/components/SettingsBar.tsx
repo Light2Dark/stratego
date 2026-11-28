@@ -1,14 +1,24 @@
 import { isMuted, setMuted } from "../audio/sfx.js";
 import type { LabelScheme } from "../ranks.js";
+import type { RecallToggles } from "../recall/index.js";
 
 type Props = {
   scheme: LabelScheme;
   onScheme: (scheme: LabelScheme) => void;
   muted: boolean;
   onMuted: (muted: boolean) => void;
+  toggles: RecallToggles;
+  onToggles: (toggles: RecallToggles) => void;
 };
 
-export function SettingsBar({ scheme, onScheme, muted, onMuted }: Props) {
+export function SettingsBar({
+  scheme,
+  onScheme,
+  muted,
+  onMuted,
+  toggles,
+  onToggles,
+}: Props) {
   return (
     <div className="settings-row">
       <label>
@@ -34,6 +44,16 @@ export function SettingsBar({ scheme, onScheme, muted, onMuted }: Props) {
           }}
         />
         Mute {isMuted() || muted ? "(on)" : ""}
+      </label>
+      <label title="Hover, focus, or long-press a piece to see its path this game">
+        <input
+          type="checkbox"
+          checked={toggles.movementHistory}
+          onChange={(e) => {
+            onToggles({ ...toggles, movementHistory: e.target.checked });
+          }}
+        />
+        Movement history
       </label>
     </div>
   );

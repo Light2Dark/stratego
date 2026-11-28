@@ -31,6 +31,14 @@ import {
   type Session,
 } from "./game/session.js";
 import type { LabelScheme } from "./ranks.js";
+import {
+  DEFAULT_RECALL_TOGGLES,
+  applyMoveToRecall,
+  emptyRecallMemory,
+  seedRecallFromBoard,
+  type RecallMemory,
+  type RecallToggles,
+} from "./recall/index.js";
 
 type UiPhase = "pick" | "play";
 
@@ -44,15 +52,26 @@ export function App() {
   const [selected, setSelected] = useState<Coord | null>(null);
   const [scheme, setScheme] = useState<LabelScheme>("default");
   const [muted, setMutedState] = useState(false);
+  const [toggles, setToggles] = useState<RecallToggles>(DEFAULT_RECALL_TOGGLES);
+  const [recall, setRecall] = useState<RecallMemory>(() => emptyRecallMemory());
   /** Brief fog lift only during the combat reveal beat — not permanent recall. */
   const [flashReveal, setFlashReveal] = useState<ReadonlySet<string>>(() => new Set());
   const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
   const sessionRef = useRef<Session | null>(null);
+  const lastRecallMove = useRef<Session["state"]["lastMove"]>(null);
 
   useEffect(() => {
     sessionRef.current = session;
+  }, [session]);
+
+  useEffect(() => {
+    if (!session || session.mode === "setup") return;
+    const event = session.state.lastMove;
+    if (!event || event === lastRecallMove.current) return;
+    lastRecallMove.current = event;
+    setRecall((prev) => applyMoveToRecall(prev, event));
   }, [session]);
 
   const resetToPicker = useCallback(() => {
@@ -63,6 +82,8 @@ export function App() {
     setSelectedRank(null);
     setFlashReveal(new Set());
     setCombatReveal(null);
+    setRecall(emptyRecallMemory());
+    lastRecallMove.current = null;
     setMessage("");
   }, []);
 
@@ -266,6 +287,8 @@ export function App() {
           onScheme={setScheme}
           muted={muted}
           onMuted={setMutedState}
+          toggles={toggles}
+          onToggles={setToggles}
         />
       </div>
     );
@@ -327,6 +350,8 @@ export function App() {
                     playSfx("ui");
                     setSession(next);
                     setSelected(null);
+                    setRecall(seedRecallFromBoard(next.state.board));
+                    lastRecallMove.current = next.state.lastMove;
                     if (next.mode === "finished" && next.state.result) {
                       setMessage(
                         next.state.result.winner === next.human
@@ -374,6 +399,8 @@ export function App() {
             lastMove={session.state.lastMove}
             scheme={scheme}
             revealedIds={flashReveal}
+            recall={recall}
+            toggles={toggles}
             onCell={onCell}
           />
         </div>
@@ -397,6 +424,8 @@ export function App() {
           onScheme={setScheme}
           muted={muted}
           onMuted={setMutedState}
+          toggles={toggles}
+          onToggles={setToggles}
         />
       </div>
     </div>

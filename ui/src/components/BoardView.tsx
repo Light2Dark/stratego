@@ -7,11 +7,21 @@ import {
   type Cell,
   type Coord,
   type MoveEvent,
+  type Piece,
   type Player as PlayerId,
 } from "@stratego/engine";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { rankName, type LabelScheme } from "../ranks.js";
+import {
+  MovementTrail,
+  canShowMovementHistory,
+  pathForPiece,
+  type RecallMemory,
+  type RecallToggles,
+} from "../recall/index.js";
 import { PieceToken } from "./PieceToken.js";
+
+const LONG_PRESS_MS = 480;
 
 type Props = {
   board: Board;
@@ -22,6 +32,8 @@ type Props = {
   lastMove: MoveEvent | null;
   scheme: LabelScheme;
   revealedIds: ReadonlySet<string>;
+  recall: RecallMemory;
+  toggles: RecallToggles;
   onCell: (coord: Coord) => void;
 };
 
@@ -34,6 +46,8 @@ export function BoardView({
   lastMove,
   scheme,
   revealedIds,
+  recall,
+  toggles,
   onCell,
 }: Props) {
   const legalKeys = useMemo(() => new Set(legal.map(coordKey)), [legal]);
@@ -42,6 +56,34 @@ export function BoardView({
     : null;
   const animKey = lastMove ? coordKey(lastMove.to) : null;
   const hitKey = lastMove?.combat ? coordKey(lastMove.to) : null;
+
+  const [inspectId, setInspectId] = useState<string | null>(null);
+  const longTimer = useRef<number | null>(null);
+  const longFired = useRef(false);
+
+  const clearLongTimer = useCallback(() => {
+    if (longTimer.current !== null) {
+      window.clearTimeout(longTimer.current);
+      longTimer.current = null;
+    }
+  }, []);
+
+  const tryInspect = useCallback(
+    (piece: Piece | null) => {
+      if (!piece) {
+        setInspectId(null);
+        return;
+      }
+      if (!canShowMovementHistory(toggles, piece, human, recall)) {
+        setInspectId(null);
+        return;
+      }
+      setInspectId(piece.id);
+    },
+    [toggles, human, recall],
+  );
+
+  const trailPath = inspectId ? pathForPiece(recall, inspectId) : [];
 
   const cells = [];
   for (let row = 0; row < BOARD_SIZE; row++) {
@@ -59,9 +101,12 @@ export function BoardView({
       const inSetup = setupHighlight && isInSetupZone(human, coord);
       const isMoving = animKey === key;
       const isHit = hitKey === key;
+      const piece = cell.kind === "piece" ? cell.piece : null;
       const revealed =
-        cell.kind === "piece" &&
-        (cell.piece.owner === human || revealedIds.has(cell.piece.id));
+        piece !== null && (piece.owner === human || revealedIds.has(piece.id));
+      const historyEligible =
+        piece !== null && canShowMovementHistory(toggles, piece, human, recall);
+      const inspectPiece = historyEligible ? piece : null;
 
       cells.push(
         <button
@@ -74,20 +119,57 @@ export function BoardView({
             isLegal ? "legal" : "",
             isAttack ? "attack" : "",
             inSetup ? "setup-zone" : "",
+            inspectId && piece?.id === inspectId ? "inspecting" : "",
           ]
             .filter(Boolean)
             .join(" ")}
-          aria-label={cellAriaLabel(coord, cell, human, revealed)}
+          aria-label={cellAriaLabel(coord, cell, human, revealed, historyEligible)}
           disabled={isLake}
           onClick={() => {
+            if (longFired.current) {
+              longFired.current = false;
+              return;
+            }
             if (!isLake) onCell(coord);
           }}
+          onPointerEnter={() => {
+            if (inspectPiece) tryInspect(inspectPiece);
+          }}
+          onPointerLeave={() => {
+            clearLongTimer();
+            if (inspectPiece) {
+              const id = inspectPiece.id;
+              setInspectId((cur) => (cur === id ? null : cur));
+            }
+          }}
+          onFocus={() => {
+            if (inspectPiece) tryInspect(inspectPiece);
+          }}
+          onBlur={() => {
+            if (inspectPiece) {
+              const id = inspectPiece.id;
+              setInspectId((cur) => (cur === id ? null : cur));
+            }
+          }}
+          onPointerDown={(e) => {
+            if (!inspectPiece || e.pointerType === "mouse") return;
+            const target = inspectPiece;
+            clearLongTimer();
+            longFired.current = false;
+            longTimer.current = window.setTimeout(() => {
+              longFired.current = true;
+              tryInspect(target);
+              longTimer.current = null;
+            }, LONG_PRESS_MS);
+          }}
+          onPointerUp={clearLongTimer}
+          onPointerCancel={clearLongTimer}
         >
-          {cell.kind === "piece" ? (
+          {piece ? (
             <PieceToken
               key={isMoving && moveStamp ? `${key}-${moveStamp}` : key}
-              rank={cell.piece.rank}
-              owner={cell.piece.owner}
+              rank={piece.rank}
+              owner={piece.owner}
               scheme={scheme}
               revealed={revealed}
               moving={isMoving}
@@ -103,6 +185,7 @@ export function BoardView({
     <div className="board-shell">
       <div className="board" role="group" aria-label="Stratego board">
         {cells}
+        {toggles.movementHistory ? <MovementTrail path={trailPath} /> : null}
         {lastMove?.combat && moveStamp ? (
           <div
             key={moveStamp}
@@ -123,11 +206,13 @@ function cellAriaLabel(
   cell: Cell,
   human: PlayerId,
   revealed: boolean,
+  historyEligible: boolean,
 ): string {
   const base = `Row ${coord.row + 1}, column ${coord.col + 1}`;
   if (cell.kind === "lake") return `${base}, lake`;
   if (cell.kind === "empty") return `${base}, empty`;
   const side = cell.piece.owner === human ? "your" : "opponent";
-  if (!revealed) return `${base}, ${side} piece, hidden`;
-  return `${base}, ${side} ${rankName(cell.piece.rank)}`;
+  const hist = historyEligible ? ", movement history available" : "";
+  if (!revealed) return `${base}, ${side} piece, hidden${hist}`;
+  return `${base}, ${side} ${rankName(cell.piece.rank)}${hist}`;
 }
