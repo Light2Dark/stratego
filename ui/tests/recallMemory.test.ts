@@ -16,6 +16,7 @@ import {
   emptyRecallMemory,
   pathForPiece,
   seedRecallFromBoard,
+  shouldShowMovedMark,
   type RecallToggles,
 } from "../src/recall/index.js";
 
@@ -229,6 +230,24 @@ describe("recall memory — movement history", () => {
         Player.Red,
         memory,
       ),
+    ).toBe(false);
+  });
+
+  it("keeps movedIds when mark-moved toggle is off", () => {
+    let memory = emptyRecallMemory();
+    memory = applyMoveToRecall(memory, {
+      from: { row: 6, col: 0 },
+      to: { row: 5, col: 0 },
+      mover: createPiece("m1", Player.Red, Rank.Scout),
+      combat: null,
+    });
+    expect(memory.movedIds.has("m1")).toBe(true);
+    expect(shouldShowMovedMark(togglesOn, memory, "m1")).toBe(false);
+    expect(
+      shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "m1"),
+    ).toBe(true);
+    expect(
+      shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "other"),
     ).toBe(false);
   });
 

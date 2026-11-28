@@ -17,6 +17,7 @@ import {
   MovementTrail,
   canShowMovementHistory,
   pathForPiece,
+  shouldShowMovedMark,
   type RecallMemory,
   type RecallToggles,
 } from "../recall/index.js";
@@ -128,6 +129,8 @@ export function BoardView({
       const historyEligible =
         piece !== null && canShowMovementHistory(toggles, piece, human, recall);
       const inspectPiece = historyEligible ? piece : null;
+      const showMoved =
+        piece !== null && shouldShowMovedMark(toggles, recall, piece.id);
 
       cells.push(
         <button
@@ -144,7 +147,14 @@ export function BoardView({
           ]
             .filter(Boolean)
             .join(" ")}
-          aria-label={cellAriaLabel(coord, cell, human, revealed, historyEligible)}
+          aria-label={cellAriaLabel(
+            coord,
+            cell,
+            human,
+            revealed,
+            historyEligible,
+            showMoved,
+          )}
           disabled={isLake}
           onClick={() => {
             if (suppressClickKey.current === key) {
@@ -196,6 +206,7 @@ export function BoardView({
               revealed={revealed}
               moving={isMoving}
               hit={isHit}
+              hasMoved={showMoved}
             />
           ) : null}
         </button>,
@@ -229,12 +240,14 @@ function cellAriaLabel(
   human: PlayerId,
   revealed: boolean,
   historyEligible: boolean,
+  hasMoved: boolean,
 ): string {
   const base = `Row ${coord.row + 1}, column ${coord.col + 1}`;
   if (cell.kind === "lake") return `${base}, lake`;
   if (cell.kind === "empty") return `${base}, empty`;
   const side = cell.piece.owner === human ? "your" : "opponent";
   const hist = historyEligible ? ", movement history available" : "";
-  if (!revealed) return `${base}, ${side} piece, hidden${hist}`;
-  return `${base}, ${side} ${rankName(cell.piece.rank)}${hist}`;
+  const moved = hasMoved ? ", has moved" : "";
+  if (!revealed) return `${base}, ${side} piece, hidden${moved}${hist}`;
+  return `${base}, ${side} ${rankName(cell.piece.rank)}${moved}${hist}`;
 }

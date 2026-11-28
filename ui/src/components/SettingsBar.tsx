@@ -55,6 +55,16 @@ export function SettingsBar({
         />
         Movement history
       </label>
+      <label title="Show a mark on pieces that have moved at least once">
+        <input
+          type="checkbox"
+          checked={toggles.markMoved}
+          onChange={(e) => {
+            onToggles({ ...toggles, markMoved: e.target.checked });
+          }}
+        />
+        Mark moved
+      </label>
     </div>
   );
 }

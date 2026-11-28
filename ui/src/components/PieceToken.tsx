@@ -8,6 +8,8 @@ type Props = {
   revealed: boolean;
   moving?: boolean;
   hit?: boolean;
+  /** When true, show the recall “has moved” corner mark (display only). */
+  hasMoved?: boolean;
 };
 
 export function PieceToken({
@@ -17,6 +19,7 @@ export function PieceToken({
   revealed,
   moving = false,
   hit = false,
+  hasMoved = false,
 }: Props) {
   const color = owner === Player.Red ? "red" : "blue";
   const faceRank = revealed ? rank : null;
@@ -24,11 +27,12 @@ export function PieceToken({
 
   return (
     <div
-      className={`piece ${color}${faceRank !== null ? "" : " hidden-face"}${moving ? " moving" : ""}${hit ? " hit" : ""}`}
+      className={`piece ${color}${faceRank !== null ? "" : " hidden-face"}${moving ? " moving" : ""}${hit ? " hit" : ""}${hasMoved ? " moved" : ""}`}
       aria-hidden
     >
       <span className="glyph">{label}</span>
       {faceRank !== null ? <Sigil rank={faceRank} /> : <HiddenMark />}
+      {hasMoved ? <span className="moved-mark" title="Has moved" /> : null}
     </div>
   );
 }
