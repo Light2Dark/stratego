@@ -7,7 +7,7 @@ Browser Stratego (classic rules). Client-side play with a WASM-later-ready rules
 | Path | Role |
 | --- | --- |
 | [`engine/`](./engine) | Classic rules engine + unit tests |
-| [`ui/`](./ui) | Board + setup UI, polish, random legal AI |
+| [`ui/`](./ui) | Board + setup UI, polish, heuristic solo AI |
 
 ## Quick start
 

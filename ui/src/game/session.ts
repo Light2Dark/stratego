@@ -4,7 +4,6 @@ import {
   Player,
   allSetupSquares,
   applyMove,
-  classicArmyRanks,
   clearPlacement,
   confirmSetup,
   countRanksOnBoard,
@@ -21,7 +20,13 @@ import {
   type Player as PlayerId,
   type Rank,
 } from "@stratego/engine";
-import { chooseRandomMove } from "../ai/randomAi.js";
+import {
+  defaultMoveAi,
+  defaultSetupAi,
+  placeShuffledArmy,
+  type MoveAi,
+  type SetupAi,
+} from "../ai/index.js";
 
 export type SessionMode = "pick_side" | "setup" | "playing" | "finished";
 
@@ -90,44 +95,18 @@ export function remainingRanks(session: Session): Record<Rank, number> {
   return out;
 }
 
-function shuffleInPlace(items: unknown[]): void {
-  for (let i = items.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const a = items[i];
-    const b = items[j];
-    if (a === undefined || b === undefined) continue;
-    items[i] = b;
-    items[j] = a;
-  }
+function placeAiArmy(state: GameState, player: PlayerId, setupAi: SetupAi = defaultSetupAi): GameState | null {
+  return setupAi.placeArmy(state, player) ?? placeShuffledArmy(state, player);
 }
 
-/** Random classic army for AI — ranks and squares are shuffled. */
-function autoPlaceShuffledArmy(state: GameState, player: PlayerId): GameState | null {
-  const ranks = classicArmyRanks();
-  shuffleInPlace(ranks);
-  const coords = allSetupSquares(player).filter(
-    (c) => getCell(state.board, c)?.kind === "empty",
-  );
-  shuffleInPlace(coords);
-  if (coords.length < ranks.length) return null;
-
-  let next = state;
-  for (let i = 0; i < ranks.length; i += 1) {
-    const coord = coords[i];
-    const rank = ranks[i];
-    if (!coord || !rank) return null;
-    const result = placePiece(next, player, coord, rank);
-    if (!result.ok) return null;
-    next = result.value;
-  }
-  return next;
-}
-
-export function beginMatch(session: Session): Session | null {
+export function beginMatch(
+  session: Session,
+  setupAi: SetupAi = defaultSetupAi,
+): Session | null {
   if (!humanSetupReady(session)) return null;
   const ai = opponentOf(session.human);
   let state = session.state;
-  const placed = autoPlaceShuffledArmy(state, ai);
+  const placed = placeAiArmy(state, ai, setupAi);
   if (!placed) return null;
   state = placed;
 
@@ -168,11 +147,11 @@ export function playHumanMove(session: Session, from: Coord, to: Coord): Session
 }
 
 /** Returns the same session reference when no AI move is applied. */
-export function applyAiTurn(session: Session): Session {
+export function applyAiTurn(session: Session, moveAi: MoveAi = defaultMoveAi): Session {
   if (session.mode !== "playing") return session;
   const ai = opponentOf(session.human);
   if (session.state.turn !== ai) return session;
-  const choice = chooseRandomMove(session.state, ai);
+  const choice = moveAi.chooseMove(session.state, ai);
   if (!choice) return session;
   const result = applyMove(session.state, choice.from, choice.to);
   if (!result.ok) return session;
