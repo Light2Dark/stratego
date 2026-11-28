@@ -33,6 +33,14 @@ Swappable opponents behind `MoveAi` / `SetupAi`:
 | `heuristicSetupAi` / `defaultSetupAi` | Flag on back row, bombs nearby, officers forward |
 | `shuffledSetupAi` | Fully shuffled legal army |
 
+## Recall module (`src/recall/`)
+
+Perfect-recall presentation helpers (off by default; classic fog unchanged):
+
+| Toggle | Behaviour |
+| --- | --- |
+| Movement history | When enabled, hover / focus / long-press shows an own piece’s path this game (opponent paths reserved for permanent-reveal support) |
+
 ## Play flow
 
 1. Pick Red or Blue.
