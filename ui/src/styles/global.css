@@ -107,12 +107,18 @@ button:disabled {
 }
 
 .panel {
-  position: relative;
   width: min(100%, 560px);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   align-items: stretch;
+}
+
+.board-stage {
+  position: relative;
+  width: var(--board-max);
+  max-width: 100%;
+  margin: 0 auto;
 }
 
 .side-picker {
@@ -500,10 +506,11 @@ button:disabled {
 .combat-reveal {
   position: absolute;
   left: 50%;
-  top: 0.35rem;
+  top: 0.45rem;
   transform: translateX(-50%);
   z-index: 20;
-  width: min(100%, 34rem);
+  width: calc(100% - 0.7rem);
+  max-width: 34rem;
   text-align: center;
   padding: 0.75rem 0.85rem;
   border-radius: 0.5rem;

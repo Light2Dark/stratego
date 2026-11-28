@@ -60,7 +60,7 @@ function tone(
     osc.start(t0);
     osc.stop(t0 + duration + 0.02);
   } catch {
-    audioUnavailable = true;
+    // Skip this tone only — do not latch audioUnavailable.
   }
 }
 

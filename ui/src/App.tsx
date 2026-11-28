@@ -49,6 +49,8 @@ export function App() {
   const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
+  const sessionRef = useRef<Session | null>(null);
+  sessionRef.current = session;
 
   const resetToPicker = useCallback(() => {
     aiEpoch.current += 1;
@@ -79,6 +81,19 @@ export function App() {
     const timer = window.setTimeout(() => {
       setCombatReveal(null);
       setFlashReveal(new Set());
+      const prev = sessionRef.current;
+      if (!prev) return;
+      if (prev.mode === "finished" && prev.state.result) {
+        setMessage(
+          prev.state.result.winner === prev.human
+            ? `You win — ${reasonText(prev.state.result.reason)}.`
+            : `Defeat — ${reasonText(prev.state.result.reason)}.`,
+        );
+      } else if (prev.mode === "playing" && prev.state.turn !== prev.human) {
+        setMessage("Opponent is thinking…");
+      } else if (prev.mode === "playing") {
+        setMessage("Make a move.");
+      }
     }, COMBAT_REVEAL_MS);
     return () => {
       window.clearTimeout(timer);
@@ -309,7 +324,13 @@ export function App() {
                     playSfx("ui");
                     setSession(next);
                     setSelected(null);
-                    if (next.state.turn !== next.human) {
+                    if (next.mode === "finished" && next.state.result) {
+                      setMessage(
+                        next.state.result.winner === next.human
+                          ? `You win — ${reasonText(next.state.result.reason)}.`
+                          : `Defeat — ${reasonText(next.state.result.reason)}.`,
+                      );
+                    } else if (next.state.turn !== next.human) {
                       setMessage("Opponent moves first.");
                     } else {
                       setMessage("Make a move.");
@@ -337,21 +358,22 @@ export function App() {
           </div>
         ) : null}
 
-        {combatReveal ? (
-          <CombatRevealBanner reveal={combatReveal} human={session.human} scheme={scheme} />
-        ) : null}
-
-        <BoardView
-          board={session.state.board}
-          human={session.human}
-          selected={selected}
-          legal={legal}
-          setupHighlight={session.mode === "setup"}
-          lastMove={session.state.lastMove}
-          scheme={scheme}
-          revealedIds={flashReveal}
-          onCell={onCell}
-        />
+        <div className="board-stage">
+          {combatReveal ? (
+            <CombatRevealBanner reveal={combatReveal} human={session.human} scheme={scheme} />
+          ) : null}
+          <BoardView
+            board={session.state.board}
+            human={session.human}
+            selected={selected}
+            legal={legal}
+            setupHighlight={session.mode === "setup"}
+            lastMove={session.state.lastMove}
+            scheme={scheme}
+            revealedIds={flashReveal}
+            onCell={onCell}
+          />
+        </div>
 
         {session.mode === "setup" && remaining ? (
           <SetupTray
