@@ -16,6 +16,7 @@ import { rankName, type LabelScheme } from "../ranks.js";
 import {
   MovementTrail,
   canShowMovementHistory,
+  knownRank,
   pathForPiece,
   shouldShowMovedMark,
   type RecallMemory,
@@ -124,8 +125,13 @@ export function BoardView({
       const isMoving = animKey === key;
       const isHit = hitKey === key;
       const piece = cell.kind === "piece" ? cell.piece : null;
+      const permanentlyKnown =
+        piece !== null && knownRank(recall, piece.id, toggles) !== null;
       const revealed =
-        piece !== null && (piece.owner === human || revealedIds.has(piece.id));
+        piece !== null &&
+        (piece.owner === human ||
+          revealedIds.has(piece.id) ||
+          permanentlyKnown);
       const historyEligible =
         piece !== null && canShowMovementHistory(toggles, piece, human, recall);
       const inspectPiece = historyEligible ? piece : null;

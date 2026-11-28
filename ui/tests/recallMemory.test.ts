@@ -14,6 +14,7 @@ import {
   applyMoveToRecall,
   canShowMovementHistory,
   emptyRecallMemory,
+  knownRank,
   pathForPiece,
   seedRecallFromBoard,
   shouldShowMovedMark,
@@ -231,6 +232,29 @@ describe("recall memory — movement history", () => {
         memory,
       ),
     ).toBe(false);
+  });
+
+  it("keeps revealedRanks when permanent-reveals toggle is off", () => {
+    let memory = emptyRecallMemory();
+    memory = applyMoveToRecall(memory, {
+      from: { row: 5, col: 0 },
+      to: { row: 4, col: 0 },
+      mover: createPiece("att", Player.Red, Rank.Scout),
+      combat: {
+        kind: "attacker_wins",
+        attacker: createPiece("att", Player.Red, Rank.Scout),
+        defender: createPiece("def", Player.Blue, Rank.Spy),
+      },
+    });
+    expect(memory.revealedRanks.att).toBe(Rank.Scout);
+    expect(memory.revealedRanks.def).toBe(Rank.Spy);
+    expect(knownRank(memory, "def", togglesOn)).toBeNull();
+    expect(
+      knownRank(memory, "def", { ...togglesOn, permanentReveals: true }),
+    ).toBe(Rank.Spy);
+    expect(
+      knownRank(memory, "att", { ...togglesOn, permanentReveals: true }),
+    ).toBe(Rank.Scout);
   });
 
   it("keeps movedIds when mark-moved toggle is off", () => {

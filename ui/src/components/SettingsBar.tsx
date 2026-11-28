@@ -65,6 +65,16 @@ export function SettingsBar({
         />
         Mark moved
       </label>
+      <label title="Keep combat-revealed ranks visible for the rest of the game">
+        <input
+          type="checkbox"
+          checked={toggles.permanentReveals}
+          onChange={(e) => {
+            onToggles({ ...toggles, permanentReveals: e.target.checked });
+          }}
+        />
+        Permanent reveals
+      </label>
     </div>
   );
 }
