@@ -1,0 +1,74 @@
+type SfxKind = "select" | "place" | "move" | "combat" | "win" | "lose" | "ui";
+
+let ctx: AudioContext | null = null;
+let muted = false;
+
+function audio(): AudioContext | null {
+  if (muted || typeof window === "undefined") return null;
+  ctx ??= new AudioContext();
+  if (ctx.state === "suspended") void ctx.resume();
+  return ctx;
+}
+
+function tone(
+  frequency: number,
+  duration: number,
+  type: OscillatorType,
+  gain = 0.08,
+  when = 0,
+): void {
+  const ac = audio();
+  if (!ac) return;
+  const t0 = ac.currentTime + when;
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, t0);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(g);
+  g.connect(ac.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+
+export function setMuted(next: boolean): void {
+  muted = next;
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function playSfx(kind: SfxKind): void {
+  switch (kind) {
+    case "select":
+      tone(520, 0.06, "triangle", 0.05);
+      break;
+    case "place":
+      tone(280, 0.08, "sine", 0.07);
+      tone(360, 0.06, "triangle", 0.04, 0.04);
+      break;
+    case "move":
+      tone(240, 0.1, "sine", 0.06);
+      break;
+    case "combat":
+      tone(90, 0.18, "sawtooth", 0.09);
+      tone(160, 0.12, "square", 0.05, 0.04);
+      tone(60, 0.22, "triangle", 0.07, 0.08);
+      break;
+    case "win":
+      tone(440, 0.12, "triangle", 0.07);
+      tone(554, 0.14, "triangle", 0.07, 0.1);
+      tone(659, 0.2, "triangle", 0.08, 0.2);
+      break;
+    case "lose":
+      tone(220, 0.2, "sine", 0.07);
+      tone(165, 0.28, "triangle", 0.06, 0.12);
+      break;
+    case "ui":
+      tone(600, 0.04, "sine", 0.04);
+      break;
+  }
+}

@@ -1,0 +1,24 @@
+name: UI check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "cursor/**"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20.19", "22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run build -w @stratego/engine
+      - run: npm run check -w @stratego/ui
