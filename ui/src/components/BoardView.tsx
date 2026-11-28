@@ -59,13 +59,27 @@ export function BoardView({
 
   const [inspectId, setInspectId] = useState<string | null>(null);
   const longTimer = useRef<number | null>(null);
-  const longFired = useRef(false);
+  /** Cell key whose long-press should swallow only the following same-cell click. */
+  const suppressClickKey = useRef<string | null>(null);
+  const suppressClearTimer = useRef<number | null>(null);
 
   const clearLongTimer = useCallback(() => {
     if (longTimer.current !== null) {
       window.clearTimeout(longTimer.current);
       longTimer.current = null;
     }
+  }, []);
+
+  const clearSuppressSoon = useCallback(() => {
+    if (suppressClearTimer.current !== null) {
+      window.clearTimeout(suppressClearTimer.current);
+    }
+    // If the browser never fires click after a long-press, drop the latch
+    // before the next intentional tap on another cell.
+    suppressClearTimer.current = window.setTimeout(() => {
+      suppressClickKey.current = null;
+      suppressClearTimer.current = null;
+    }, 0);
   }, []);
 
   const tryInspect = useCallback(
@@ -126,10 +140,11 @@ export function BoardView({
           aria-label={cellAriaLabel(coord, cell, human, revealed, historyEligible)}
           disabled={isLake}
           onClick={() => {
-            if (longFired.current) {
-              longFired.current = false;
+            if (suppressClickKey.current === key) {
+              suppressClickKey.current = null;
               return;
             }
+            suppressClickKey.current = null;
             if (!isLake) onCell(coord);
           }}
           onPointerEnter={() => {
@@ -155,15 +170,21 @@ export function BoardView({
             if (!inspectPiece || e.pointerType === "mouse") return;
             const target = inspectPiece;
             clearLongTimer();
-            longFired.current = false;
+            suppressClickKey.current = null;
             longTimer.current = window.setTimeout(() => {
-              longFired.current = true;
+              suppressClickKey.current = key;
               tryInspect(target);
               longTimer.current = null;
             }, LONG_PRESS_MS);
           }}
-          onPointerUp={clearLongTimer}
-          onPointerCancel={clearLongTimer}
+          onPointerUp={() => {
+            clearLongTimer();
+            if (suppressClickKey.current !== null) clearSuppressSoon();
+          }}
+          onPointerCancel={() => {
+            clearLongTimer();
+            suppressClickKey.current = null;
+          }}
         >
           {piece ? (
             <PieceToken
