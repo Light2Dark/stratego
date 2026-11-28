@@ -3,10 +3,12 @@ export {
   canShowMovementHistory,
   knownRank,
   pathForPiece,
+  pieceNoteFor,
   seedRecallFromBoard,
   setGameNote,
   setPieceNote,
   shouldShowMovedMark,
+  shouldShowNoteMark,
 } from "./memory.js";
 export { MovementTrail } from "./MovementTrail.js";
 export {

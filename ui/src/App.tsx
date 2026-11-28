@@ -1,4 +1,5 @@
 import {
+  BOARD_SIZE,
   coordsEqual,
   getPieceAt,
   type Coord,
@@ -12,6 +13,7 @@ import {
   CombatRevealBanner,
   type CombatRevealData,
 } from "./components/CombatReveal.js";
+import { NotesPanel } from "./components/NotesPanel.js";
 import { SettingsBar } from "./components/SettingsBar.js";
 import { SetupTray } from "./components/SetupTray.js";
 import { SidePicker } from "./components/SidePicker.js";
@@ -30,12 +32,15 @@ import {
   startSession,
   type Session,
 } from "./game/session.js";
-import type { LabelScheme } from "./ranks.js";
+import { rankName, type LabelScheme } from "./ranks.js";
 import {
   DEFAULT_RECALL_TOGGLES,
   applyMoveToRecall,
   emptyRecallMemory,
+  pieceNoteFor,
   seedRecallFromBoard,
+  setGameNote,
+  setPieceNote,
   type RecallMemory,
   type RecallToggles,
 } from "./recall/index.js";
@@ -57,6 +62,7 @@ export function App() {
   /** Brief fog lift only during the combat reveal beat — not permanent recall. */
   const [flashReveal, setFlashReveal] = useState<ReadonlySet<string>>(() => new Set());
   const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
+  const [notePieceId, setNotePieceId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
   const sessionRef = useRef<Session | null>(null);
@@ -83,6 +89,7 @@ export function App() {
     setFlashReveal(new Set());
     setCombatReveal(null);
     setRecall(emptyRecallMemory());
+    setNotePieceId(null);
     lastRecallMove.current = null;
     setMessage("");
   }, []);
@@ -198,6 +205,9 @@ export function App() {
             playSfx("select");
             setSession(cleared);
             setSelectedRank(piece.rank);
+            // Pickup removes the piece from the board (new id on re-place),
+            // so drop any note target that would become orphaned.
+            setNotePieceId((cur) => (cur === piece.id ? null : cur));
             setMessage("Picked up — tap a square to place.");
           }
           return;
@@ -263,6 +273,7 @@ export function App() {
 
       if (piece && piece.owner === session.human) {
         setSelected(coord);
+        setNotePieceId(piece.id);
         playSfx("select");
         const targets = legalTargets(session, coord);
         setMessage(
@@ -277,6 +288,27 @@ export function App() {
     },
     [session, selectedRank, selected, combatReveal, openCombatReveal],
   );
+
+  const notePieceLabel = useMemo(() => {
+    if (!session || !notePieceId || !toggles.notes) return null;
+    const located = findPieceLocation(session.state.board, notePieceId);
+    if (!located) {
+      // Captured pieces stay annotatable; setup orphans (mid-pickup) show no target.
+      return session.mode === "setup" ? null : "Removed piece";
+    }
+    const { coord, piece } = located;
+    const permanentlyKnown = Object.prototype.hasOwnProperty.call(
+      recall.revealedRanks,
+      piece.id,
+    );
+    const revealed =
+      piece.owner === session.human ||
+      flashReveal.has(piece.id) ||
+      (toggles.permanentReveals && permanentlyKnown);
+    const side = piece.owner === session.human ? "Your" : "Opponent";
+    const who = revealed ? rankName(piece.rank) : "piece";
+    return `${side} ${who} · r${coord.row + 1}c${coord.col + 1}`;
+  }, [session, notePieceId, toggles.notes, toggles.permanentReveals, recall, flashReveal]);
 
   if (phase === "pick" || !session) {
     return (
@@ -350,7 +382,7 @@ export function App() {
                     playSfx("ui");
                     setSession(next);
                     setSelected(null);
-                    setRecall(seedRecallFromBoard(next.state.board));
+                    setRecall((prev) => seedRecallFromBoard(next.state.board, prev));
                     lastRecallMove.current = next.state.lastMove;
                     if (next.mode === "finished" && next.state.result) {
                       setMessage(
@@ -402,8 +434,28 @@ export function App() {
             recall={recall}
             toggles={toggles}
             onCell={onCell}
+            onNoteTarget={toggles.notes ? setNotePieceId : undefined}
           />
         </div>
+
+        {toggles.notes ? (
+          <NotesPanel
+            gameNote={recall.gameNote}
+            onGameNote={(note) => {
+              setRecall((prev) => setGameNote(prev, note));
+            }}
+            pieceLabel={notePieceLabel}
+            pieceNote={notePieceId ? pieceNoteFor(recall, notePieceId) : ""}
+            onPieceNote={(note) => {
+              if (!notePieceId) return;
+              setRecall((prev) => setPieceNote(prev, notePieceId, note));
+            }}
+            onClearPieceNote={() => {
+              if (!notePieceId) return;
+              setRecall((prev) => setPieceNote(prev, notePieceId, ""));
+            }}
+          />
+        ) : null}
 
         {session.mode === "setup" && remaining ? (
           <SetupTray
@@ -430,6 +482,21 @@ export function App() {
       </div>
     </div>
   );
+}
+
+function findPieceLocation(
+  board: Session["state"]["board"],
+  pieceId: string,
+): { coord: Coord; piece: NonNullable<ReturnType<typeof getPieceAt>> } | null {
+  for (let row = 0; row < BOARD_SIZE; row++) {
+    for (let col = 0; col < BOARD_SIZE; col++) {
+      const cell = board[row]?.[col];
+      if (cell?.kind === "piece" && cell.piece.id === pieceId) {
+        return { coord: { row, col }, piece: cell.piece };
+      }
+    }
+  }
+  return null;
 }
 
 function reasonText(reason: string): string {

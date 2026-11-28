@@ -487,6 +487,79 @@ button:disabled {
   background: #e8c56a;
 }
 
+.piece.noted .note-mark {
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: max(22%, 0.45rem);
+  height: max(22%, 0.45rem);
+  min-width: 0.45rem;
+  min-height: 0.45rem;
+  border-radius: 50%;
+  background: #d7c4a0;
+  box-shadow:
+    0 0 0 1.5px rgba(15, 26, 18, 0.75),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.piece.noted.hidden-face .note-mark {
+  background: #cbb892;
+}
+
+.notes-panel {
+  display: grid;
+  gap: 0.55rem;
+  width: min(100%, var(--board-max));
+  margin: 0 auto;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(196, 163, 90, 0.28);
+  border-radius: 0.55rem;
+  background: rgba(15, 26, 18, 0.55);
+}
+
+.notes-field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.notes-heading {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.notes-field textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(168, 159, 140, 0.35);
+  background: rgba(10, 16, 12, 0.65);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.35;
+}
+
+.notes-field textarea:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.notes-field textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.notes-clear {
+  justify-self: start;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.78rem;
+}
+
 .piece.moving {
   animation: piece-slide 0.28s ease-out;
 }

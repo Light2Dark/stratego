@@ -14,7 +14,8 @@ import {
   type RecallToggles,
 } from "./types.js";
 
-export function seedRecallFromBoard(board: Board): RecallMemory {
+/** Seeds movement paths from the board; preserves prior notes when provided. */
+export function seedRecallFromBoard(board: Board, prior?: RecallMemory): RecallMemory {
   const paths: Record<string, PiecePath> = {};
   forEachPiece(board, (coord, piece) => {
     paths[piece.id] = { coords: [coord], frozen: false };
@@ -22,6 +23,8 @@ export function seedRecallFromBoard(board: Board): RecallMemory {
   return {
     ...emptyRecallMemory(),
     paths,
+    pieceNotes: prior?.pieceNotes ?? {},
+    gameNote: prior?.gameNote ?? "",
   };
 }
 
@@ -113,8 +116,9 @@ export function shouldShowMovedMark(
 }
 
 export function setPieceNote(memory: RecallMemory, pieceId: string, note: string): RecallMemory {
-  const trimmed = note.trim();
-  if (trimmed.length === 0) {
+  // Keep raw text while editing so spaces are not stripped mid-keystroke.
+  // Trim only to decide whether the note is empty (delete).
+  if (note.trim().length === 0) {
     const pieceNotes = Object.fromEntries(
       Object.entries(memory.pieceNotes).filter(([id]) => id !== pieceId),
     );
@@ -122,12 +126,27 @@ export function setPieceNote(memory: RecallMemory, pieceId: string, note: string
   }
   return {
     ...memory,
-    pieceNotes: { ...memory.pieceNotes, [pieceId]: trimmed.slice(0, 120) },
+    pieceNotes: { ...memory.pieceNotes, [pieceId]: note.slice(0, 120) },
   };
 }
 
 export function setGameNote(memory: RecallMemory, note: string): RecallMemory {
   return { ...memory, gameNote: note.slice(0, 500) };
+}
+
+/** Display-only: underlying piece notes persist when the toggle is off. */
+export function shouldShowNoteMark(
+  toggles: RecallToggles,
+  memory: RecallMemory,
+  pieceId: string,
+): boolean {
+  if (!toggles.notes) return false;
+  const note = memory.pieceNotes[pieceId];
+  return note !== undefined && note.trim().length > 0;
+}
+
+export function pieceNoteFor(memory: RecallMemory, pieceId: string): string {
+  return memory.pieceNotes[pieceId] ?? "";
 }
 
 export function knownRank(

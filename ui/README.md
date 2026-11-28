@@ -42,6 +42,7 @@ Perfect-recall presentation helpers (off by default; classic fog unchanged):
 | Movement history | When enabled, hover / focus / long-press shows an own piece’s path this game (opponent paths reserved for permanent-reveal support) |
 | Mark moved | After a piece’s first move, show a brass corner mark; toggle hides marks without clearing `movedIds` |
 | Permanent reveals | After combat, keep known ranks visible; toggle hides labels without clearing `revealedRanks` |
+| Notes | Private game note + per-piece notes (select / focus / long-press to target a piece); toggle hides the panel and marks without clearing stored text |
 
 ## Play flow
 
