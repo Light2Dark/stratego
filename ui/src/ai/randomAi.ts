@@ -1,6 +1,5 @@
-import { getAllLegalMoves, type Coord, type GameState, type Player } from "@stratego/engine";
-
-export type ChosenMove = { from: Coord; to: Coord };
+import { getAllLegalMoves, type GameState, type Player } from "@stratego/engine";
+import type { ChosenMove, MoveAi } from "./types.js";
 
 /** Pick a uniformly random legal move for `player`, or null if none. */
 export function chooseRandomMove(state: GameState, player: Player): ChosenMove | null {
@@ -15,3 +14,8 @@ export function chooseRandomMove(state: GameState, player: Player): ChosenMove |
   const pick = flat[Math.floor(Math.random() * flat.length)];
   return pick ?? null;
 }
+
+export const randomMoveAi: MoveAi = {
+  name: "random",
+  chooseMove: chooseRandomMove,
+};

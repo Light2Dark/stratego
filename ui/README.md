@@ -20,9 +20,22 @@ Open http://127.0.0.1:5173
 npm run check -w @stratego/ui
 ```
 
+Includes lint, typecheck, AI unit tests (`vitest`), and production build.
+
+## AI module (`src/ai/`)
+
+Swappable opponents behind `MoveAi` / `SetupAi`:
+
+| Export | Role |
+| --- | --- |
+| `heuristicMoveAi` / `defaultMoveAi` | Prefer flag takes, winning high-value captures, miner↔bomb; avoid known suicides |
+| `randomMoveAi` | Uniform random legal move (baseline / fallback) |
+| `heuristicSetupAi` / `defaultSetupAi` | Flag on back row, bombs nearby, officers forward |
+| `shuffledSetupAi` | Fully shuffled legal army |
+
 ## Play flow
 
 1. Pick Red or Blue.
 2. Place pieces (tray + tap), or **Auto-place**.
-3. **Start game** — AI auto-places the other side and plays random legal moves.
+3. **Start game** — AI auto-places the other side (heuristic setup) and plays heuristic legal moves (prefer advantageous captures; random AI kept as a swappable fallback).
 4. Tap your piece, then a highlighted square to move.

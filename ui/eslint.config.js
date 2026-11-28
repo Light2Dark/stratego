@@ -31,6 +31,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/**", "eslint.config.js", "vite.config.ts"],
+    ignores: ["dist/**", "eslint.config.js", "vite.config.ts", "vitest.config.ts"],
   },
 );
