@@ -1,7 +1,4 @@
-/**
- * Engine piece identities — independent of any UI display numbering.
- * Display layers map these to labels (e.g. Marshal→10, Spy→1) later.
- */
+/** Engine identities — display labels (10=Marshal, 1=Spy, …) belong in the UI layer. */
 export const Rank = {
   Flag: "flag",
   Spy: "spy",
@@ -70,11 +67,9 @@ export type GameState = {
   readonly phase: GamePhase;
   readonly board: Board;
   readonly turn: Player;
-  /** Players who have confirmed their setup placement. */
   readonly setupConfirmed: Readonly<Record<Player, boolean>>;
   readonly result: GameResult | null;
   readonly lastMove: MoveEvent | null;
-  /** Monotonic piece id counter for deterministic ids within a game. */
   readonly nextPieceId: number;
 };
 
@@ -93,11 +88,14 @@ export type EngineErrorCode =
   | "invalid_placement_zone"
   | "rank_quota_exceeded"
   | "not_your_turn"
-  | "game_over";
+  | "game_over"
+  | "invalid_state";
 
 export type EngineError = {
   readonly code: EngineErrorCode;
   readonly message: string;
 };
 
-export type EngineResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: EngineError };
+export type EngineResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: EngineError };

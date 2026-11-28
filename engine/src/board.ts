@@ -1,12 +1,8 @@
 import type { Board, Cell, Coord, Piece } from "./types.js";
 
-/** Classic Stratego board size. */
 export const BOARD_SIZE = 10;
 
-/**
- * Lake squares (0-indexed): two 2×2 lakes in the middle rows.
- * Rows 4–5, cols 2–3 and 6–7.
- */
+/** Classic lakes: two 2×2 blocks in rows 4–5. */
 export const LAKE_COORDS: readonly Coord[] = [
   { row: 4, col: 2 },
   { row: 4, col: 3 },
@@ -18,9 +14,7 @@ export const LAKE_COORDS: readonly Coord[] = [
   { row: 5, col: 7 },
 ];
 
-const lakeKeySet: ReadonlySet<string> = new Set(
-  LAKE_COORDS.map((c) => coordKey(c)),
-);
+const lakeKeys: ReadonlySet<string> = new Set(LAKE_COORDS.map(coordKey));
 
 export function coordKey(c: Coord): string {
   return `${c.row},${c.col}`;
@@ -35,7 +29,17 @@ export function inBounds(c: Coord): boolean {
 }
 
 export function isLake(c: Coord): boolean {
-  return lakeKeySet.has(coordKey(c));
+  return lakeKeys.has(coordKey(c));
+}
+
+export function isOrthogonal(from: Coord, to: Coord): boolean {
+  const dRow = to.row - from.row;
+  const dCol = to.col - from.col;
+  return (dRow === 0) !== (dCol === 0);
+}
+
+export function manhattan(from: Coord, to: Coord): number {
+  return Math.abs(to.row - from.row) + Math.abs(to.col - from.col);
 }
 
 export function createEmptyBoard(): Board {
@@ -66,10 +70,7 @@ export function placePieceOnBoard(board: Board, c: Coord, piece: Piece): Board {
 }
 
 export function clearCell(board: Board, c: Coord): Board {
-  if (isLake(c)) {
-    return setCell(board, c, { kind: "lake" });
-  }
-  return setCell(board, c, { kind: "empty" });
+  return setCell(board, c, isLake(c) ? { kind: "lake" } : { kind: "empty" });
 }
 
 export function findPiece(board: Board, pieceId: string): Coord | null {
@@ -84,16 +85,11 @@ export function findPiece(board: Board, pieceId: string): Coord | null {
   return null;
 }
 
-export function forEachPiece(
-  board: Board,
-  fn: (coord: Coord, piece: Piece) => void,
-): void {
+export function forEachPiece(board: Board, fn: (coord: Coord, piece: Piece) => void): void {
   for (let row = 0; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
       const cell = board[row]?.[col];
-      if (cell?.kind === "piece") {
-        fn({ row, col }, cell.piece);
-      }
+      if (cell?.kind === "piece") fn({ row, col }, cell.piece);
     }
   }
 }

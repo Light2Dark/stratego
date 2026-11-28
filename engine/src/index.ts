@@ -1,8 +1,6 @@
 /**
- * @stratego/engine — classic Stratego rules engine.
- *
- * Pure logic, no UI dependencies. Designed so the same API can later be
- * compiled/bound to WASM while the web UI talks to this boundary.
+ * Classic Stratego rules engine — pure logic, no UI deps.
+ * Swappable boundary for UI / AI / storage / future WASM.
  */
 
 export {
@@ -15,6 +13,8 @@ export {
   getCell,
   inBounds,
   isLake,
+  isOrthogonal,
+  manhattan,
 } from "./board.js";
 
 export { resolveCombat } from "./combat.js";
@@ -29,6 +29,7 @@ export {
   getAllLegalMoves,
   getLegalMoves,
   getPieceAt,
+  hasLegalMoves,
   listPieces,
   placeArmy,
   placePiece,
@@ -43,6 +44,7 @@ export {
   COMBAT_STRENGTH,
   armyQuota,
   canMoveAnyDistance,
+  classicArmyRanks,
   createPiece,
   isImmobile,
   isMovable,

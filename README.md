@@ -8,12 +8,12 @@ Browser Stratego (classic rules). Client-side play with a WASM-later-ready rules
 | --- | --- |
 | [`engine/`](./engine) | Classic rules engine + unit tests (Milestone 1) |
 
-## Engine tests
+## Engine
 
 ```bash
 cd engine
 npm install
-npm test
+npm run check   # typecheck + lint + tests
 ```
 
 ## Status

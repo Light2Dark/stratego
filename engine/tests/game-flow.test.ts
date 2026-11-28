@@ -3,7 +3,6 @@ import {
   Player,
   Rank,
   COMBAT_STRENGTH,
-  applyMove,
   deserializeGame,
   getAllLegalMoves,
   getLegalMoves,
@@ -77,11 +76,11 @@ describe("game flow and API boundary", () => {
 
   it("serialize/deserialize round-trips state", () => {
     const state = startClassicGame();
-    const after = move(
-      state,
-      getAllLegalMoves(state)[0]!.from,
-      getAllLegalMoves(state)[0]!.moves[0]!.to,
-    );
+    const first = getAllLegalMoves(state)[0];
+    const firstMove = first?.moves[0];
+    expect(first && firstMove).toBeTruthy();
+    if (!first || !firstMove) return;
+    const after = move(state, first.from, firstMove.to);
     const restored = must(deserializeGame(serializeGame(after)));
     expect(restored.phase).toBe(after.phase);
     expect(restored.turn).toBe(after.turn);

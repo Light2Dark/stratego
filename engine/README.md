@@ -1,29 +1,32 @@
 # `@stratego/engine`
 
-Classic Stratego **rules engine** — pure TypeScript, no UI dependencies.
+Classic Stratego rules engine — pure TypeScript, no UI dependencies.
 
-Designed as a WASM-later-ready API boundary: serializable `GameState`, pure functions, no DOM/browser APIs.
+Designed as a swappable module: UI, AI, and storage talk to this API; a WASM build can replace the implementation later without changing callers.
 
-## Features
+## Module map
 
-- 10×10 board with classic lakes
-- Engine piece identities (`Rank.Marshal`, `Rank.Spy`, …) independent of display labels
-- Setup placement + army quotas
-- Turns, legal moves, scout long paths (including attack after slide)
-- Combat: Spy↔Marshal, Miner/Bomb, equal ranks, flag capture
-- Win: flag captured **or** no movable pieces
+| File | Responsibility |
+| --- | --- |
+| `types.ts` | Shared types + `Rank` / `Player` identities |
+| `board.ts` | 10×10 grid, lakes, cell helpers |
+| `pieces.ts` | Army composition, mobility, combat strength |
+| `combat.ts` | Attack resolution (locked classic rules) |
+| `placement.ts` | Setup zones + quotas |
+| `moves.ts` | Legal moves + board mutation |
+| `game.ts` | Game lifecycle API |
+| `result.ts` | `ok` / `fail` helpers |
 
-## Install / test
-
-From this directory:
+## Scripts
 
 ```bash
 npm install
+npm run check   # typecheck + lint + tests
 npm test
 npm run build
 ```
 
-## Public API (sketch)
+## Public API (UI / AI oriented)
 
 ```ts
 import {
@@ -32,11 +35,14 @@ import {
   confirmSetup,
   autoPlaceClassicArmy,
   getLegalMoves,
+  getAllLegalMoves,
+  hasLegalMoves,
   applyMove,
   serializeGame,
+  deserializeGame,
   Rank,
   Player,
 } from "@stratego/engine";
 ```
 
-See `src/index.ts` for the full export surface.
+Engine ranks are semantic (`Rank.Marshal`, `Rank.Spy`). Map to display numbers (10 / 1 / …) only in the UI layer.

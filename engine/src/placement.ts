@@ -1,33 +1,25 @@
 import { BOARD_SIZE, forEachPiece, getCell, inBounds, isLake } from "./board.js";
 import { ALL_RANKS, CLASSIC_ARMY } from "./pieces.js";
-import { Player, Rank, type Board, type Coord, type EngineError, type Player as PlayerType } from "./types.js";
+import { Player, type Board, type Coord, type EngineError, type Player as PlayerId, type Rank } from "./types.js";
 
-/**
- * Setup zones (0-indexed):
- * - Blue: rows 0–3
- * - Red: rows 6–9
- * Lakes and mid-board (rows 4–5) are never valid placement squares.
- */
-export function setupRows(player: PlayerType): readonly number[] {
+/** Blue: rows 0–3; Red: rows 6–9. */
+export function setupRows(player: PlayerId): readonly number[] {
   return player === Player.Blue ? [0, 1, 2, 3] : [6, 7, 8, 9];
 }
 
-export function isInSetupZone(player: PlayerType, coord: Coord): boolean {
-  if (!inBounds(coord) || isLake(coord)) return false;
-  return setupRows(player).includes(coord.row);
+export function isInSetupZone(player: PlayerId, coord: Coord): boolean {
+  return inBounds(coord) && !isLake(coord) && setupRows(player).includes(coord.row);
 }
 
-export function countRanksOnBoard(board: Board, player: PlayerType): Record<Rank, number> {
+export function countRanksOnBoard(board: Board, player: PlayerId): Record<Rank, number> {
   const counts = Object.fromEntries(ALL_RANKS.map((r) => [r, 0])) as Record<Rank, number>;
   forEachPiece(board, (_c, piece) => {
-    if (piece.owner === player) {
-      counts[piece.rank] += 1;
-    }
+    if (piece.owner === player) counts[piece.rank] += 1;
   });
   return counts;
 }
 
-export function totalPiecesForPlayer(board: Board, player: PlayerType): number {
+export function totalPiecesForPlayer(board: Board, player: PlayerId): number {
   let n = 0;
   forEachPiece(board, (_c, piece) => {
     if (piece.owner === player) n += 1;
@@ -41,7 +33,7 @@ export function expectedArmySize(): number {
 
 export function validatePlacementTarget(
   board: Board,
-  player: PlayerType,
+  player: PlayerId,
   coord: Coord,
 ): EngineError | null {
   if (!inBounds(coord)) {
@@ -56,18 +48,13 @@ export function validatePlacementTarget(
       message: `${player} may only place in their back four rows`,
     };
   }
-  const cell = getCell(board, coord);
-  if (cell?.kind === "piece") {
+  if (getCell(board, coord)?.kind === "piece") {
     return { code: "occupied", message: "Square already occupied" };
   }
   return null;
 }
 
-export function validateRankQuota(
-  board: Board,
-  player: PlayerType,
-  rank: Rank,
-): EngineError | null {
+export function validateRankQuota(board: Board, player: PlayerId, rank: Rank): EngineError | null {
   const counts = countRanksOnBoard(board, player);
   if (counts[rank] >= CLASSIC_ARMY[rank]) {
     return {
@@ -78,15 +65,15 @@ export function validateRankQuota(
   return null;
 }
 
-export function isSetupComplete(board: Board, player: PlayerType): boolean {
+export function isSetupComplete(board: Board, player: PlayerId): boolean {
   const counts = countRanksOnBoard(board, player);
-  for (const rank of ALL_RANKS) {
-    if (counts[rank] !== CLASSIC_ARMY[rank]) return false;
-  }
-  return totalPiecesForPlayer(board, player) === expectedArmySize();
+  return (
+    ALL_RANKS.every((rank) => counts[rank] === CLASSIC_ARMY[rank]) &&
+    totalPiecesForPlayer(board, player) === expectedArmySize()
+  );
 }
 
-export function allSetupSquares(player: PlayerType): Coord[] {
+export function allSetupSquares(player: PlayerId): Coord[] {
   const coords: Coord[] = [];
   for (const row of setupRows(player)) {
     for (let col = 0; col < BOARD_SIZE; col++) {

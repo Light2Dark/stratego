@@ -1,11 +1,6 @@
 import { Player, Rank, type Piece } from "./types.js";
 
-/**
- * Combat strength for normal rank comparisons.
- * Higher value wins. Specials (bomb/flag/spy-marshal) handled in combat.ts.
- * Display labels (10=Marshal, 1=Spy, …) must NOT be derived from these numbers
- * for UI — they are engine-internal ordering only.
- */
+/** Internal ordering only — not display labels. */
 export const COMBAT_STRENGTH: Readonly<Record<Rank, number>> = {
   [Rank.Flag]: 0,
   [Rank.Spy]: 1,
@@ -21,7 +16,6 @@ export const COMBAT_STRENGTH: Readonly<Record<Rank, number>> = {
   [Rank.Bomb]: 11,
 };
 
-/** Classic Stratego starting army composition (40 pieces per side). */
 export const CLASSIC_ARMY: Readonly<Record<Rank, number>> = {
   [Rank.Flag]: 1,
   [Rank.Spy]: 1,
@@ -37,20 +31,7 @@ export const CLASSIC_ARMY: Readonly<Record<Rank, number>> = {
   [Rank.Bomb]: 6,
 };
 
-export const ALL_RANKS: readonly Rank[] = [
-  Rank.Flag,
-  Rank.Spy,
-  Rank.Scout,
-  Rank.Miner,
-  Rank.Sergeant,
-  Rank.Lieutenant,
-  Rank.Captain,
-  Rank.Major,
-  Rank.Colonel,
-  Rank.General,
-  Rank.Marshal,
-  Rank.Bomb,
-];
+export const ALL_RANKS: readonly Rank[] = Object.keys(CLASSIC_ARMY) as Rank[];
 
 export function isImmobile(rank: Rank): boolean {
   return rank === Rank.Bomb || rank === Rank.Flag;
@@ -74,4 +55,13 @@ export function opponentOf(player: Player): Player {
 
 export function armyQuota(rank: Rank): number {
   return CLASSIC_ARMY[rank];
+}
+
+/** Flat classic army list in stable rank order (for auto-setup / AI). */
+export function classicArmyRanks(): Rank[] {
+  const ranks: Rank[] = [];
+  for (const rank of ALL_RANKS) {
+    for (let i = 0; i < CLASSIC_ARMY[rank]; i++) ranks.push(rank);
+  }
+  return ranks;
 }
