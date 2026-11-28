@@ -25,7 +25,14 @@ export function coordsEqual(a: Coord, b: Coord): boolean {
 }
 
 export function inBounds(c: Coord): boolean {
-  return c.row >= 0 && c.row < BOARD_SIZE && c.col >= 0 && c.col < BOARD_SIZE;
+  return (
+    Number.isInteger(c.row) &&
+    Number.isInteger(c.col) &&
+    c.row >= 0 &&
+    c.row < BOARD_SIZE &&
+    c.col >= 0 &&
+    c.col < BOARD_SIZE
+  );
 }
 
 export function isLake(c: Coord): boolean {

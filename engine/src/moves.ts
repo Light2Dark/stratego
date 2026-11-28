@@ -86,6 +86,7 @@ export function isLegalDestination(
 
   const target = getCell(board, to);
   if (!target) return err("out_of_bounds", "Destination is off the board");
+  if (target.kind === "lake") return err("lake_square", "Cannot enter a lake");
   if (target.kind === "piece" && target.piece.owner === piece.owner) {
     return err("occupied", "Cannot move onto your own piece");
   }

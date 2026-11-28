@@ -3,6 +3,7 @@ import {
   createEmptyBoard,
   forEachPiece,
   getCell,
+  inBounds,
   placePieceOnBoard,
 } from "./board.js";
 import {
@@ -89,6 +90,7 @@ export function clearPlacement(
 ): EngineResult<GameState> {
   const gate = requireSetupEditable(state, player);
   if (!gate.ok) return gate;
+  if (!inBounds(coord)) return fail("out_of_bounds", "Square is off the board");
 
   const cell = getCell(state.board, coord);
   if (!cell || cell.kind !== "piece") return fail("empty_square", "No piece to clear");

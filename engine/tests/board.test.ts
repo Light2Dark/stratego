@@ -45,5 +45,6 @@ describe("board", () => {
     expect(inBounds({ row: 9, col: 9 })).toBe(true);
     expect(inBounds({ row: -1, col: 0 })).toBe(false);
     expect(inBounds({ row: 0, col: 10 })).toBe(false);
+    expect(inBounds({ row: 1.5, col: 0 })).toBe(false);
   });
 });
