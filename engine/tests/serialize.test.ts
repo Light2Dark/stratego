@@ -23,25 +23,46 @@ describe("serialize / deserialize", () => {
     expect(restored).toEqual(after);
   });
 
-  it("rejects garbage and incomplete boards", () => {
+  it("rejects garbage, missing version, and incomplete boards", () => {
     expect(deserializeGame("{}").ok).toBe(false);
     expect(
       deserializeGame(JSON.stringify({ board: [], phase: "playing", turn: "red" })).ok,
     ).toBe(false);
     expect(deserializeGame("not-json").ok).toBe(false);
+
+    const sample = playingBoard([
+      { coord: { row: 9, col: 0 }, owner: Player.Red, rank: Rank.Scout },
+      { coord: { row: 0, col: 0 }, owner: Player.Blue, rank: Rank.Scout },
+    ]);
+    const base = {
+      board: sample.board,
+      phase: "playing",
+      turn: "red",
+      setupConfirmed: { red: true, blue: true },
+      result: null,
+      lastMove: null,
+      nextPieceId: 2,
+    };
+    expect(deserializeGame(JSON.stringify(base)).ok).toBe(false); // missing version
+    expect(deserializeGame(JSON.stringify({ ...base, version: 999 })).ok).toBe(false);
+  });
+
+  it("rejects duplicate piece ids", () => {
+    const sample = playingBoard([
+      { coord: { row: 9, col: 0 }, owner: Player.Red, rank: Rank.Scout, id: "a" },
+      { coord: { row: 0, col: 0 }, owner: Player.Blue, rank: Rank.Scout, id: "b" },
+    ]);
+    const board = sample.board.map((row, r) =>
+      row.map((cell, c) => {
+        if (r === 0 && c === 0 && cell.kind === "piece") {
+          return { kind: "piece" as const, piece: { ...cell.piece, id: "a" } };
+        }
+        return cell;
+      }),
+    );
     expect(
       deserializeGame(
-        JSON.stringify({
-          version: 999,
-          board: playingBoard([{ coord: { row: 0, col: 0 }, owner: Player.Red, rank: Rank.Scout }])
-            .board,
-          phase: "playing",
-          turn: "red",
-          setupConfirmed: { red: true, blue: true },
-          result: null,
-          lastMove: null,
-          nextPieceId: 2,
-        }),
+        JSON.stringify({ version: STATE_VERSION, ...sample, board }),
       ).ok,
     ).toBe(false);
   });

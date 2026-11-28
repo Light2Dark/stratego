@@ -48,7 +48,11 @@ function isCoord(value: unknown): value is Coord {
     typeof value.row === "number" &&
     Number.isInteger(value.row) &&
     typeof value.col === "number" &&
-    Number.isInteger(value.col)
+    Number.isInteger(value.col) &&
+    value.row >= 0 &&
+    value.row < BOARD_SIZE &&
+    value.col >= 0 &&
+    value.col < BOARD_SIZE
   );
 }
 
@@ -70,12 +74,18 @@ function isCell(value: unknown, row: number, col: number): value is Cell {
 function isBoard(value: unknown): value is Board {
   if (!Array.isArray(value) || value.length !== BOARD_SIZE) return false;
   const rows = value as unknown[];
+  const seenIds = new Set<string>();
   for (let row = 0; row < BOARD_SIZE; row++) {
     const line = rows[row];
     if (!Array.isArray(line) || line.length !== BOARD_SIZE) return false;
     const cells = line as unknown[];
     for (let col = 0; col < BOARD_SIZE; col++) {
-      if (!isCell(cells[col], row, col)) return false;
+      const cell = cells[col];
+      if (!isCell(cell, row, col)) return false;
+      if (isRecord(cell) && cell.kind === "piece" && isPiece(cell.piece)) {
+        if (seenIds.has(cell.piece.id)) return false;
+        seenIds.add(cell.piece.id);
+      }
     }
   }
   return true;
@@ -116,8 +126,7 @@ function isSetupConfirmed(value: unknown): value is Record<PlayerId, boolean> {
 export function parseGameState(value: unknown): GameState | null {
   if (!isRecord(value)) return null;
 
-  const version = value.version;
-  if (version !== undefined && version !== STATE_VERSION) return null;
+  if (value.version !== STATE_VERSION) return null;
 
   if (!isBoard(value.board)) return null;
   if (typeof value.phase !== "string" || !PHASES.has(value.phase)) return null;
@@ -125,7 +134,11 @@ export function parseGameState(value: unknown): GameState | null {
   if (!isSetupConfirmed(value.setupConfirmed)) return null;
   if (value.result !== null && !isGameResult(value.result)) return null;
   if (value.lastMove !== null && !isMoveEvent(value.lastMove)) return null;
-  if (typeof value.nextPieceId !== "number" || !Number.isInteger(value.nextPieceId) || value.nextPieceId < 1) {
+  if (
+    typeof value.nextPieceId !== "number" ||
+    !Number.isSafeInteger(value.nextPieceId) ||
+    value.nextPieceId < 1
+  ) {
     return null;
   }
 
@@ -148,5 +161,5 @@ export function parseGameState(value: unknown): GameState | null {
 }
 
 export function toSerialized(state: GameState): SerializedGame {
-  return { version: STATE_VERSION, ...state };
+  return { ...state, version: STATE_VERSION };
 }

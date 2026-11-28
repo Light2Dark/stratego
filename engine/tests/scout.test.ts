@@ -92,6 +92,7 @@ describe("scout movement and attack-after-long-move", () => {
       Player.Red,
     );
     const afterBomb = move(vsBomb, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(pieceAt(afterBomb, { row: 9, col: 0 })).toBeNull();
     expect(pieceAt(afterBomb, { row: 9, col: 4 })?.rank).toBe(Rank.Bomb);
     expect(afterBomb.lastMove?.combat?.kind).toBe("defender_wins");
 
@@ -105,8 +106,10 @@ describe("scout movement and attack-after-long-move", () => {
       Player.Red,
     );
     const afterFlag = move(vsFlag, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(pieceAt(afterFlag, { row: 9, col: 0 })).toBeNull();
+    expect(pieceAt(afterFlag, { row: 9, col: 4 })?.rank).toBe(Rank.Scout);
     expect(afterFlag.phase).toBe("finished");
-    expect(afterFlag.result?.reason).toBe("flag_captured");
+    expect(afterFlag.result).toEqual({ winner: Player.Red, reason: "flag_captured" });
 
     const vsMarshal = playingBoard(
       [
@@ -118,6 +121,7 @@ describe("scout movement and attack-after-long-move", () => {
       Player.Red,
     );
     const afterMarshal = move(vsMarshal, { row: 9, col: 0 }, { row: 9, col: 4 });
+    expect(pieceAt(afterMarshal, { row: 9, col: 0 })).toBeNull();
     expect(pieceAt(afterMarshal, { row: 9, col: 4 })?.rank).toBe(Rank.Marshal);
     expect(afterMarshal.lastMove?.combat?.kind).toBe("defender_wins");
   });
