@@ -1,5 +1,6 @@
-import { Player, type Player as PlayerId, type Rank } from "@stratego/engine";
-import { SETUP_RANK_ORDER, rankLabel, rankName, type LabelScheme } from "../ranks.js";
+import { type Player as PlayerId, type Rank } from "@stratego/engine";
+import { SETUP_RANK_ORDER, rankName, type LabelScheme } from "../ranks.js";
+import { PieceToken } from "./PieceToken.js";
 
 type Props = {
   human: PlayerId;
@@ -10,26 +11,35 @@ type Props = {
 };
 
 export function SetupTray({ human, remaining, selectedRank, scheme, onSelect }: Props) {
-  const color = human === Player.Red ? "red" : "blue";
   return (
     <div className="tray" role="group" aria-label="Pieces to place">
       {SETUP_RANK_ORDER.map((rank) => {
         const count = remaining[rank];
         if (count <= 0) return null;
         const active = selectedRank === rank;
+        const name = rankName(rank);
         return (
           <button
             key={rank}
             type="button"
             aria-pressed={active}
+            aria-label={`${name}, ${count} remaining`}
             className={`tray-item${active ? " active" : ""}`}
             onClick={() => {
               onSelect(rank);
             }}
-            title={rankName(rank)}
+            title={name}
           >
-            <span className={`tray-piece ${color}`}>{rankLabel(rank, scheme)}</span>
-            <span className="count">×{count}</span>
+            <PieceToken
+              rank={rank}
+              owner={human}
+              scheme={scheme}
+              revealed
+              size="tray"
+            />
+            <span className="count" aria-hidden>
+              ×{count}
+            </span>
           </button>
         );
       })}

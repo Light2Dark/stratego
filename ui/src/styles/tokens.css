@@ -1,0 +1,59 @@
+:root {
+  /* Table / atmosphere */
+  --bg-deep: #1a120c;
+  --bg-mid: #2a1c12;
+  --wood-light: #6b4a2e;
+  --wood-mid: #4a321e;
+  --wood-dark: #2e1e12;
+  --wood-grain: rgba(0, 0, 0, 0.12);
+
+  /* Board surface — aged parchment */
+  --parchment: #d9c7a1;
+  --parchment-dark: #c4ae82;
+  --parchment-light: #e8d9b8;
+  --parchment-stain: rgba(120, 80, 40, 0.08);
+  --grid-line: rgba(72, 48, 24, 0.28);
+
+  /* Lakes — painted water */
+  --lake: #5a9ab0;
+  --lake-deep: #3a7088;
+  --lake-shine: #8ec4d4;
+  --lake-edge: #2a4a58;
+
+  /* Metal / brass chrome */
+  --metal: #9aa3ad;
+  --metal-light: #d0d6dc;
+  --metal-dark: #5a636c;
+  --brass: #d4b06a;
+  --brass-dim: #9a7a3e;
+  --brass-bright: #f0d890;
+
+  /* Ink */
+  --ink: #f2ebe0;
+  --ink-muted: #b8a992;
+  --ink-dark: #1e160e;
+
+  /* Armies */
+  --red-piece: #a81e1e;
+  --red-mid: #c43a3a;
+  --red-edge: #5c1010;
+  --red-rim: #e07060;
+  --blue-piece: #1e3f78;
+  --blue-mid: #3a6ab0;
+  --blue-edge: #0c1e3a;
+  --blue-rim: #7aa0d8;
+
+  --danger: #e06040;
+  --ok: #6dbf7a;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --gold-btn: #e0b84a;
+  --gold-btn-dark: #a87820;
+
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-ui: "Barlow Condensed", "Segoe UI", sans-serif;
+  --font-body: "Barlow Condensed", "Segoe UI", sans-serif;
+
+  --board-max: min(92vw, 560px);
+  --cell: calc(var(--board-max) / 10);
+  color-scheme: dark;
+}

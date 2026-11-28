@@ -82,12 +82,14 @@ export function playSfx(kind: SfxKind): void {
       tone(360, 0.06, "triangle", 0.04, 0.04);
       break;
     case "move":
-      tone(240, 0.1, "sine", 0.06);
+      tone(220, 0.08, "sine", 0.055);
+      tone(160, 0.1, "triangle", 0.035, 0.05);
       break;
     case "combat":
-      tone(90, 0.18, "sawtooth", 0.09);
-      tone(160, 0.12, "square", 0.05, 0.04);
-      tone(60, 0.22, "triangle", 0.07, 0.08);
+      tone(85, 0.16, "sawtooth", 0.1);
+      tone(150, 0.12, "square", 0.055, 0.035);
+      tone(55, 0.26, "triangle", 0.08, 0.07);
+      tone(320, 0.06, "triangle", 0.03, 0.14);
       break;
     case "win":
       tone(440, 0.12, "triangle", 0.07);

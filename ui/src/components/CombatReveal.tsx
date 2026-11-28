@@ -48,7 +48,13 @@ function Combatant({
   const color = piece.owner === Player.Red ? "Red" : "Blue";
   return (
     <div className="combat-reveal-piece">
-      <PieceToken rank={piece.rank} owner={piece.owner} scheme={scheme} revealed />
+      <PieceToken
+        rank={piece.rank}
+        owner={piece.owner}
+        scheme={scheme}
+        revealed
+        size="banner"
+      />
       <span className="combat-reveal-meta">
         {label}
         <strong>

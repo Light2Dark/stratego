@@ -1,0 +1,224 @@
+.board-stage {
+  position: relative;
+  width: var(--board-max);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.board-shell {
+  width: var(--board-max);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 0.35rem;
+  padding: 0.55rem;
+  background:
+    linear-gradient(145deg, rgba(210, 190, 150, 0.12), transparent 40%),
+    repeating-linear-gradient(
+      92deg,
+      transparent,
+      transparent 3px,
+      var(--wood-grain) 3px,
+      var(--wood-grain) 4px
+    ),
+    linear-gradient(160deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark));
+  box-shadow:
+    0 16px 36px var(--shadow),
+    0 2px 0 rgba(255, 255, 255, 0.08) inset,
+    0 -2px 0 rgba(0, 0, 0, 0.35) inset,
+    inset 0 0 0 1px rgba(196, 163, 90, 0.28);
+  animation: board-rise 0.55s ease-out both;
+}
+
+.board-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0.28rem;
+  border-radius: 0.2rem;
+  pointer-events: none;
+  border: 2px solid color-mix(in srgb, var(--metal) 70%, var(--metal-dark));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  z-index: 1;
+}
+
+.board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  gap: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(255, 255, 255, 0.18), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 85% 80%, var(--parchment-stain), transparent 55%),
+    radial-gradient(ellipse 40% 30% at 40% 70%, rgba(100, 70, 30, 0.06), transparent 50%),
+    linear-gradient(165deg, var(--parchment-light), var(--parchment) 40%, var(--parchment-dark));
+  border-radius: 0.12rem;
+  overflow: hidden;
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow: inset 0 0 24px rgba(80, 50, 20, 0.18);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: inset 0 0 0 0.5px var(--grid-line);
+}
+
+.cell.dark {
+  background: rgba(90, 60, 30, 0.06);
+}
+
+.cell.light {
+  background: rgba(255, 250, 230, 0.08);
+}
+
+.cell.lake {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.5px var(--grid-line);
+}
+
+/* Light overdraw so adjacent lake cells read as one painted pool. */
+.cell.lake::before {
+  content: "";
+  position: absolute;
+  inset: -2%;
+  border-radius: 22%;
+  background:
+    radial-gradient(ellipse 70% 55% at 35% 30%, var(--lake-shine), transparent 55%),
+    radial-gradient(ellipse 60% 70% at 70% 75%, rgba(20, 50, 70, 0.35), transparent 50%),
+    linear-gradient(155deg, var(--lake), var(--lake-deep));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--lake-edge) 40%, transparent),
+    inset 0 2px 6px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 8px rgba(10, 30, 40, 0.3);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cell.lake::after {
+  content: "";
+  position: absolute;
+  inset: 20% 16% auto auto;
+  width: 28%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  filter: blur(1.2px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cell.setup-zone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(196, 163, 90, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(196, 163, 90, 0.5);
+}
+
+.cell.legal::before {
+  content: "";
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(40, 28, 12, 0.55);
+  box-shadow:
+    0 0 0 2px rgba(240, 216, 144, 0.85),
+    inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  position: absolute;
+  z-index: 1;
+  animation: pulse-dot 0.9s ease-in-out infinite;
+}
+
+.cell.attack::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background: transparent;
+  border: 2.5px solid var(--danger);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(224, 96, 64, 0.45);
+  z-index: 4;
+  pointer-events: none;
+  animation: none;
+}
+
+.cell.selected {
+  box-shadow:
+    inset 0 0 0 2px var(--brass),
+    inset 0 0 12px rgba(212, 176, 106, 0.25);
+  z-index: 2;
+}
+
+.cell.inspecting {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--brass) 70%, #fff),
+    inset 0 0 10px rgba(255, 240, 180, 0.2);
+  z-index: 2;
+}
+
+.movement-trail {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: visible;
+}
+
+.movement-trail-line {
+  stroke: #6b4420;
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1.4 0.85;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 0.35px rgba(255, 255, 255, 0.35));
+  animation: trail-in 0.22s ease-out both;
+}
+
+.movement-trail-dot {
+  fill: #8a5a28;
+  stroke: rgba(255, 250, 230, 0.55);
+  stroke-width: 0.25;
+  opacity: 0.95;
+  animation: trail-in 0.22s ease-out both;
+}
+
+.movement-trail-tip {
+  fill: none;
+  stroke: #5a3218;
+  stroke-width: 0.55;
+  opacity: 0.98;
+  animation: trail-pulse 1.1s ease-in-out infinite;
+}
+
+.combat-flash {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 0.12rem;
+  background:
+    radial-gradient(
+      circle at var(--cx, 50%) var(--cy, 50%),
+      rgba(255, 220, 140, 0.75) 0%,
+      rgba(224, 96, 64, 0.35) 28%,
+      transparent 48%
+    );
+  animation: flash-out 0.5s ease-out forwards;
+  z-index: 5;
+}
