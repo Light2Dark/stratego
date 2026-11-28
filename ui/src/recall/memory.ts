@@ -103,6 +103,15 @@ export function pathForPiece(memory: RecallMemory, pieceId: string): readonly Co
   return memory.paths[pieceId]?.coords ?? [];
 }
 
+/** Display-only: underlying `movedIds` persist when the toggle is off. */
+export function shouldShowMovedMark(
+  toggles: RecallToggles,
+  memory: RecallMemory,
+  pieceId: string,
+): boolean {
+  return toggles.markMoved && memory.movedIds.has(pieceId);
+}
+
 export function setPieceNote(memory: RecallMemory, pieceId: string, note: string): RecallMemory {
   const trimmed = note.trim();
   if (trimmed.length === 0) {

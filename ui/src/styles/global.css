@@ -466,6 +466,25 @@ button:disabled {
   opacity: 0.55;
 }
 
+.piece.moved .moved-mark {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: max(22%, 0.45rem);
+  height: max(22%, 0.45rem);
+  border-radius: 0.12rem;
+  background: #f0d78a;
+  box-shadow:
+    0 0 0 1px rgba(15, 26, 18, 0.75),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.piece.moved.hidden-face .moved-mark {
+  background: #e8c56a;
+}
+
 .piece.moving {
   animation: piece-slide 0.28s ease-out;
 }

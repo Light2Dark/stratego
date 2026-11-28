@@ -6,6 +6,7 @@ export {
   seedRecallFromBoard,
   setGameNote,
   setPieceNote,
+  shouldShowMovedMark,
 } from "./memory.js";
 export { MovementTrail } from "./MovementTrail.js";
 export {

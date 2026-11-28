@@ -17,6 +17,7 @@ import {
   MovementTrail,
   canShowMovementHistory,
   pathForPiece,
+  shouldShowMovedMark,
   type RecallMemory,
   type RecallToggles,
 } from "../recall/index.js";
@@ -196,6 +197,7 @@ export function BoardView({
               revealed={revealed}
               moving={isMoving}
               hit={isHit}
+              hasMoved={shouldShowMovedMark(toggles, recall, piece.id)}
             />
           ) : null}
         </button>,
