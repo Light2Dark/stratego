@@ -1,5 +1,4 @@
 import { scenes, type Scene } from "../art/scenes.js";
-import { isMuted, setMuted } from "../audio/sfx.js";
 import type { LabelScheme } from "../ranks.js";
 import type { RecallToggles } from "../recall/index.js";
 
@@ -89,12 +88,10 @@ export function SettingsBar({
           type="checkbox"
           checked={muted}
           onChange={(e) => {
-            const next = e.target.checked;
-            setMuted(next);
-            onMuted(next);
+            onMuted(e.target.checked);
           }}
         />
-        Mute {isMuted() || muted ? "(on)" : ""}
+        Mute {muted ? "(on)" : ""}
       </label>
       {recallOptions.map(({ key, label, title }) => (
         <label key={key} className={labelClass} title={title}>

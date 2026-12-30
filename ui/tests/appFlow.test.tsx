@@ -41,6 +41,14 @@ describe("App flow", () => {
     await user.click(screen.getByRole("button", { name: "Auto-place" }));
     expect(startButton).toBeEnabled();
     await user.click(startButton);
+    expect(screen.getAllByText("40 / 40 left")).toHaveLength(2);
+    for (const side of ["red", "blue"]) {
+      const strip = screen.getByRole("region", { name: side + " army remaining" });
+      expect(within(strip).getAllByRole("button")).toHaveLength(12);
+      expect(
+        within(strip).getByRole("button", { name: /Scout .*8 of 8 remaining/ }),
+      ).toBeInTheDocument();
+    }
 
     const board = screen.getByRole("group", { name: "Stratego board" });
     expect(within(board).getAllByRole("button")).toHaveLength(100);

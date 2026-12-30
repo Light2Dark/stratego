@@ -1,19 +1,20 @@
 import {
   BOARD_SIZE,
+  Player,
   coordsEqual,
   getPieceAt,
   type Coord,
   type CombatOutcome,
   type Player as PlayerId,
-  type Rank,
+  Rank,
 } from "@stratego/engine";
 import { AnimatePresence } from "motion/react";
 import { div as MotionDiv } from "motion/react-m";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { preferredScene, rememberScene } from "./art/scenes.js";
-import { playSfx } from "./audio/sfx.js";
+import { isMuted, playSfx, setMuted, stopSfx } from "./audio/sfx.js";
 import { BoardView } from "./components/BoardView.js";
-import { ArmyReport } from "./components/ArmyReport.js";
+import { ArmyReport, ArmyStrip } from "./components/ArmyReport.js";
 import { FormationTools } from "./components/FormationTools.js";
 import { rearrange } from "./game/formations.js";
 import { Brand } from "./components/Brand.js";
@@ -63,7 +64,7 @@ export function App() {
   const [selected, setSelected] = useState<Coord | null>(null);
   const [scene, setScene] = useState(preferredScene);
   const [scheme, setScheme] = useState<LabelScheme>("default");
-  const [muted, setMutedState] = useState(false);
+  const [muted, setMutedState] = useState(isMuted);
   const [toggles, setToggles] = useState<RecallToggles>(DEFAULT_RECALL_TOGGLES);
   const [recall, setRecall] = useState<RecallMemory>(() => emptyRecallMemory());
   const [combatReveal, setCombatReveal] = useState<CombatOutcome | null>(null);
@@ -86,6 +87,7 @@ export function App() {
   }, [session]);
 
   const resetToPicker = useCallback(() => {
+    stopSfx();
     aiEpoch.current += 1;
     setPhase("pick");
     setSession(null);
@@ -98,9 +100,15 @@ export function App() {
     setMessage("");
   }, []);
 
-  const openCombatReveal = useCallback((next: Session): boolean => {
+  const presentMove = useCallback((next: Session): boolean => {
     const move = next.state.lastMove;
-    if (!move?.combat) return false;
+    if (!move?.combat) {
+      playSfx("move");
+      return false;
+    }
+    const exploded =
+      move.combat.defender.rank === Rank.Bomb && move.combat.kind === "defender_wins";
+    playSfx(exploded ? "bomb" : "combat");
     setCombatReveal(move.combat);
     return true;
   }, []);
@@ -145,8 +153,7 @@ export function App() {
         if (prev.state.lastMove !== pending.state.lastMove) return prev;
         return next;
       });
-      const hadCombat = openCombatReveal(next);
-      playSfx(hadCombat ? "combat" : "move");
+      const hadCombat = presentMove(next);
       if (next.mode === "finished" && next.state.result) {
         setMessage(
           next.state.result.winner === next.human
@@ -161,7 +168,7 @@ export function App() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [session, combatReveal, openCombatReveal]);
+  }, [session, combatReveal, presentMove]);
 
   const onPickSide = useCallback((side: PlayerId) => {
     playSfx("ui");
@@ -181,10 +188,10 @@ export function App() {
   }, [session, selected, combatReveal]);
 
   useEffect(() => {
-    if (!session || session.mode !== "finished" || !session.state.result) return;
+    if (combatReveal || !session || session.mode !== "finished" || !session.state.result) return;
     const won = session.state.result.winner === session.human;
     playSfx(won ? "win" : "lose");
-  }, [session]);
+  }, [session, combatReveal]);
 
   const onCell = useCallback(
     (coord: Coord) => {
@@ -266,8 +273,7 @@ export function App() {
             setMessage("Illegal move.");
             return;
           }
-          const hadCombat = openCombatReveal(next);
-          playSfx(hadCombat ? "combat" : "move");
+          const hadCombat = presentMove(next);
           setSession(next);
           setSelected(null);
           if (next.mode === "finished" && next.state.result) {
@@ -298,7 +304,7 @@ export function App() {
 
       setSelected(null);
     },
-    [session, selectedRank, selected, combatReveal, openCombatReveal],
+    [session, selectedRank, selected, combatReveal, presentMove],
   );
 
   const notePieceLabel = useMemo(() => {
@@ -332,7 +338,11 @@ export function App() {
         scheme={scheme}
         onScheme={setScheme}
         muted={muted}
-        onMuted={setMutedState}
+        onMuted={(next) => {
+          setMuted(next);
+          setMutedState(next);
+          if (!next) playSfx("select");
+        }}
         toggles={toggles}
         onToggles={setToggles}
       />
@@ -401,11 +411,15 @@ export function App() {
                   ? "Tap two pieces to swap their positions."
                   : "Select a piece or choose a formation.",
               );
-              playSfx("place");
+              playSfx("formation");
             }}
           />
         ) : (
-          <ArmyReport session={session} scheme={scheme} />
+          <ArmyReport
+            human={session.human}
+            remaining={recall.remaining}
+            active={session.mode === "playing" && !combatReveal ? session.state.turn : null}
+          />
         )}
         {session.mode === "setup" ? (
           <div className="deploy-actions">
@@ -417,7 +431,7 @@ export function App() {
                   setMessage("Could not auto-place.");
                   return;
                 }
-                playSfx("place");
+                playSfx("formation");
                 setSession(next);
                 setSelectedRank(null);
                 setSelected(null);
@@ -435,7 +449,7 @@ export function App() {
                   setMessage("Finish placing your army first.");
                   return;
                 }
-                playSfx("ui");
+                playSfx("start");
                 setSession(next);
                 setSelected(null);
                 setRecall((prev) => seedRecallFromBoard(next.state.board, prev));
@@ -482,6 +496,9 @@ export function App() {
         </AnimatePresence>
 
         <div className="board-stage">
+          {session.mode !== "setup" && (
+            <ArmyStrip owner={Player.Blue} counts={recall.remaining[Player.Blue]} scheme={scheme} />
+          )}
           <BoardView
             board={session.state.board}
             human={session.human}
@@ -496,6 +513,9 @@ export function App() {
             onCell={onCell}
             onNoteTarget={toggles.notes ? setNotePieceId : undefined}
           />
+          {session.mode !== "setup" && (
+            <ArmyStrip owner={Player.Red} counts={recall.remaining[Player.Red]} scheme={scheme} />
+          )}
         </div>
 
         {toggles.notes ? (

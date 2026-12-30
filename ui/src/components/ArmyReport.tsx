@@ -1,57 +1,90 @@
-import { portraits } from "../art/portraits.js";
 import {
-  Rank,
   CLASSIC_ARMY,
   Player,
-  countRanksOnBoard,
+  Rank,
+  expectedArmySize,
   type Player as PlayerId,
 } from "@stratego/engine";
-import type { Session } from "../game/session.js";
-import { SETUP_RANK_ORDER, rankName, type LabelScheme } from "../ranks.js";
+import { portraits } from "../art/portraits.js";
+import { SETUP_RANK_ORDER, rankName, rankLabel, type LabelScheme } from "../ranks.js";
+import type { RecallMemory } from "../recall/index.js";
 import { PieceToken } from "./PieceToken.js";
 
-type Props = { session: Session; scheme: LabelScheme };
+type ArmyCounts = RecallMemory["remaining"];
 
-export function ArmyReport({ session, scheme }: Props) {
+export function ArmyReport({
+  remaining,
+  human,
+  active,
+}: {
+  remaining: ArmyCounts;
+  human: PlayerId;
+  active: PlayerId | null;
+}) {
   return (
     <section className="army-report" aria-label="Army strength">
-      {[Player.Blue, Player.Red].map((owner) => (
-        <Army key={owner} session={session} owner={owner} scheme={scheme} />
-      ))}
+      {[Player.Blue, Player.Red].map((owner) => {
+        const total = Object.values(remaining[owner]).reduce((sum, count) => sum + count, 0);
+        return (
+          <section key={owner} className={`army ${owner}`} aria-current={active === owner}>
+            <div className="commander">
+              <img alt="" src={portraits[owner === Player.Blue ? Rank.General : Rank.Spy]} />
+              <h2>
+                <span>{owner} army</span>
+                <strong>{human === owner ? "You" : "Opponent"}</strong>
+                <small>
+                  {total} / {expectedArmySize()} left
+                </small>
+              </h2>
+            </div>
+          </section>
+        );
+      })}
     </section>
   );
 }
 
-function Army({ session, owner, scheme }: Props & { owner: PlayerId }) {
-  const counts = countRanksOnBoard(session.state.board, owner);
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  const active = session.mode === "playing" && session.state.turn === owner;
-  const losses = SETUP_RANK_ORDER.filter((rank) => counts[rank] < CLASSIC_ARMY[rank]);
+export function ArmyStrip({
+  owner,
+  counts,
+  scheme,
+}: {
+  owner: PlayerId;
+  counts: ArmyCounts[PlayerId];
+  scheme: LabelScheme;
+}) {
   return (
-    <section className={`army ${owner}`} aria-current={active}>
-      <div className="commander">
-        <img alt="" src={portraits[owner === Player.Blue ? Rank.General : Rank.Spy]} />
-        <h2>
-          <span>{owner} army</span>
-          <strong>{session.human === owner ? "You" : "Opponent"}</strong>
-          <small>{total} in play</small>
-        </h2>
-      </div>
-      {losses.length > 0 && (
-        <div className="losses">
-          {losses.map((rank) => {
-            const count = CLASSIC_ARMY[rank] - counts[rank];
-            const description = `${rankName(rank)} losses · ${count}`;
-            return (
-              <span key={rank} title={description}>
-                <PieceToken owner={owner} rank={rank} scheme={scheme} revealed size="tray" />
-                <span aria-hidden>×{count}</span>
-                <span className="sr-only">{description}</span>
+    <section className={`army-strip ${owner}`} aria-label={`${owner} army remaining`}>
+      {SETUP_RANK_ORDER.map((rank) => {
+        const count = counts[rank];
+        const initial = CLASSIC_ARMY[rank];
+        const description = `${rankName(rank)} (${rankLabel(rank, scheme)}) · ${count} of ${initial} remaining · ${initial - count} captured`;
+        return (
+          <button
+            type="button"
+            key={rank}
+            className="roster-unit"
+            data-depleted={count === 0}
+            aria-label={description}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") event.currentTarget.blur();
+            }}
+          >
+            <span className="roster-counter">
+              <PieceToken rank={rank} owner={owner} scheme={scheme} revealed />
+              <span key={count} className="remaining-count" aria-hidden>
+                {count}
               </span>
-            );
-          })}
-        </div>
-      )}
+            </span>
+            <span className="rank-detail" aria-hidden>
+              {description}
+            </span>
+          </button>
+        );
+      })}
     </section>
   );
 }

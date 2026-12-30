@@ -9,9 +9,7 @@ type Props = {
   scheme: LabelScheme;
   revealed: boolean;
   moving?: boolean;
-  /** When true, show the recall “has moved” corner mark (display only). */
   hasMoved?: boolean;
-  /** When true, show the recall “has note” corner mark (display only). */
   hasNote?: boolean;
   /** Compact size for tray / side picker. */
   size?: "board" | "tray" | "banner";
@@ -46,7 +44,6 @@ export function PieceToken({
         {faceRank !== null ? <img src={portraits[faceRank]} alt="" draggable={false} /> : null}
       </span>
       {faceRank !== null ? <span className="rank-badge">{label}</span> : null}
-      {hasMoved ? <span className="moved-mark" title="Has moved" /> : null}
       {hasNote ? <span className="note-mark" title="Has note" /> : null}
     </span>
   );

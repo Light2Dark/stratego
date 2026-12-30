@@ -1,4 +1,12 @@
-import { forEachPiece, type Board, type Coord, type MoveEvent, type Rank } from "@stratego/engine";
+import {
+  forEachPiece,
+  type Board,
+  type Coord,
+  type MoveEvent,
+  type Piece,
+  type CombatOutcome,
+  type Rank,
+} from "@stratego/engine";
 import {
   emptyRecallMemory,
   type PiecePath,
@@ -36,14 +44,21 @@ export function applyMoveToRecall(memory: RecallMemory, event: MoveEvent): Recal
   movedIds.add(moverId);
 
   const revealedRanks = { ...memory.revealedRanks };
+  const remaining = { ...memory.remaining };
   if (event.combat) {
     revealedRanks[event.combat.attacker.id] = event.combat.attacker.rank;
     revealedRanks[event.combat.defender.id] = event.combat.defender.rank;
-    freezeRemoved(paths, event);
+    // Only public combat outcomes can change the roster, including both losses in a tie.
+    for (const { id, owner, rank } of casualties(event.combat)) {
+      paths[id] = { coords: paths[id]?.coords ?? [], frozen: true };
+      const army = remaining[owner];
+      remaining[owner] = { ...army, [rank]: army[rank] - 1 };
+    }
   }
 
   return {
     ...memory,
+    remaining,
     lastMoves: {
       ...memory.lastMoves,
       [event.mover.owner]: { from: event.from, to: event.to, combat: event.combat !== null },
@@ -54,30 +69,15 @@ export function applyMoveToRecall(memory: RecallMemory, event: MoveEvent): Recal
   };
 }
 
-function freezeRemoved(paths: Record<string, PiecePath>, event: MoveEvent): void {
-  const combat = event.combat;
-  if (!combat) return;
-  const remove = (id: string) => {
-    const path = paths[id];
-    if (!path) {
-      paths[id] = { coords: [], frozen: true };
-      return;
-    }
-    paths[id] = { ...path, frozen: true };
-  };
-
+function casualties(combat: CombatOutcome): readonly Piece[] {
   switch (combat.kind) {
     case "attacker_wins":
     case "flag_captured":
-      remove(combat.defender.id);
-      break;
+      return [combat.defender];
     case "defender_wins":
-      remove(combat.attacker.id);
-      break;
+      return [combat.attacker];
     case "both_die":
-      remove(combat.attacker.id);
-      remove(combat.defender.id);
-      break;
+      return [combat.attacker, combat.defender];
   }
 }
 

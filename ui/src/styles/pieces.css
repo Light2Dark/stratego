@@ -72,25 +72,14 @@
   box-shadow: 0 1px 2px #1b0f0b99;
 }
 
-.piece.moved .moved-mark {
+.piece.moved::before {
+  content: "";
   position: absolute;
-  top: 4%;
-  right: 4%;
-  width: max(22%, 0.45rem);
-  height: max(22%, 0.45rem);
-  min-width: 0.45rem;
-  min-height: 0.45rem;
-  border-radius: 0.12rem;
-  background: #f0d78a;
-  box-shadow:
-    0 0 0 1.5px rgba(30, 22, 14, 0.85),
-    0 1px 2px rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background: url("../art/atlas/footprints.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 1px #f3d29b);
   z-index: 5;
   pointer-events: none;
-}
-
-.piece.moved.hidden-face .moved-mark {
-  background: #e8c56a;
 }
 
 .piece.noted .note-mark {

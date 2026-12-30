@@ -90,6 +90,8 @@ describe("recall memory — movement history", () => {
         defender: createPiece("p99", Player.Blue, Rank.Spy),
       },
     });
+    expect(memory.remaining.blue[Rank.Spy]).toBe(0);
+    expect(memory.remaining.red[Rank.Scout]).toBe(8);
     const frozenPath = pathForPiece(memory, "p99");
     expect(memory.paths.p99?.frozen).toBe(true);
     expect(memory.paths.p1?.frozen).toBe(false);
@@ -131,6 +133,7 @@ describe("recall memory — movement history", () => {
         defender: createPiece("def", Player.Blue, Rank.Marshal),
       },
     });
+    expect(memory.remaining.red[Rank.Scout]).toBe(7);
     const frozen = pathForPiece(memory, "att");
     expect(memory.paths.att?.frozen).toBe(true);
     expect(frozen).toEqual([
@@ -168,6 +171,7 @@ describe("recall memory — movement history", () => {
         defender: createPiece("flag", Player.Blue, Rank.Flag),
       },
     });
+    expect(memory.remaining.blue[Rank.Flag]).toBe(0);
     const frozenFlag = pathForPiece(memory, "flag");
     expect(memory.paths.flag?.frozen).toBe(true);
     expect(frozenFlag).toEqual([{ row: 0, col: 0 }]);
@@ -216,6 +220,8 @@ describe("recall memory — movement history", () => {
       },
     });
     expect(memory.paths.a?.frozen).toBe(true);
+    expect(memory.remaining.red[Rank.Miner]).toBe(4);
+    expect(memory.remaining.blue[Rank.Miner]).toBe(4);
     expect(memory.paths.b?.frozen).toBe(true);
     expect(pathForPiece(memory, "b")).toEqual([]);
   });

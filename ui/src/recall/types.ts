@@ -1,4 +1,4 @@
-import type { Coord, Rank, Player } from "@stratego/engine";
+import { CLASSIC_ARMY, Player, type Coord, type Rank } from "@stratego/engine";
 
 /** Independent perfect-recall presentation toggles — all off by default. */
 export type RecallToggles = {
@@ -29,6 +29,7 @@ export type MoveMarkData = {
 };
 
 export type RecallMemory = {
+  readonly remaining: Readonly<Record<Player, Readonly<Record<Rank, number>>>>;
   readonly lastMoves: Readonly<Partial<Record<Player, MoveMarkData>>>;
   readonly paths: Readonly<Record<string, PiecePath>>;
   readonly movedIds: ReadonlySet<string>;
@@ -39,6 +40,7 @@ export type RecallMemory = {
 
 export function emptyRecallMemory(): RecallMemory {
   return {
+    remaining: { [Player.Red]: CLASSIC_ARMY, [Player.Blue]: CLASSIC_ARMY },
     lastMoves: {},
     paths: {},
     movedIds: new Set(),
