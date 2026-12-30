@@ -4,33 +4,36 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "tsc -p tsconfig.json --noEmit && vp build",
+    "preview": "vp preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src tests",
-    "test": "vitest run",
-    "check": "npm run lint && npm run typecheck && npm test && vite build"
+    "lint": "vp lint",
+    "test": "vp test run",
+    "check": "vp check && vp test run && vp build"
   },
   "dependencies": {
-    "@stratego/engine": "*",
+    "@stratego/engine": "workspace:*",
+    "clsx": "^2.1.1",
+    "motion": "^15.0.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-react": "^5.1.0",
-    "eslint": "^9.39.1",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "eslint-plugin-react-refresh": "^0.4.24",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.46.4",
-    "vite": "^7.1.12",
-    "vitest": "^3.2.4"
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^22.18.0 || >=24.11.0"
   }
 }

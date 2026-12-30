@@ -12,6 +12,7 @@ import {
   type Player as PlayerId,
 } from "@stratego/engine";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { clsx } from "clsx";
 import { rankName, type LabelScheme } from "../ranks.js";
 import {
   MovementTrail,
@@ -122,43 +123,32 @@ export function BoardView({
       const isLake = cell.kind === "lake";
       const isSelected = selected !== null && coordsEqual(selected, coord);
       const isLegal = legalKeys.has(key);
-      const isAttack =
-        isLegal && cell.kind === "piece" && cell.piece.owner !== human;
+      const isAttack = isLegal && cell.kind === "piece" && cell.piece.owner !== human;
       const checker = (row + col) % 2 === 0 ? "light" : "dark";
       const inSetup = setupHighlight && isInSetupZone(human, coord);
       const isMoving = animKey === key;
       const isHit = hitKey === key;
       const piece = cell.kind === "piece" ? cell.piece : null;
-      const permanentlyKnown =
-        piece !== null && knownRank(recall, piece.id, toggles) !== null;
+      const permanentlyKnown = piece !== null && knownRank(recall, piece.id, toggles) !== null;
       const revealed =
-        piece !== null &&
-        (piece.owner === human ||
-          revealedIds.has(piece.id) ||
-          permanentlyKnown);
+        piece !== null && (piece.owner === human || revealedIds.has(piece.id) || permanentlyKnown);
       const historyEligible =
         piece !== null && canShowMovementHistory(toggles, piece, human, recall);
       const inspectPiece = historyEligible ? piece : null;
-      const showMoved =
-        piece !== null && shouldShowMovedMark(toggles, recall, piece.id);
-      const showNote =
-        piece !== null && shouldShowNoteMark(toggles, recall, piece.id);
+      const showMoved = piece !== null && shouldShowMovedMark(toggles, recall, piece.id);
+      const showNote = piece !== null && shouldShowNoteMark(toggles, recall, piece.id);
 
       cells.push(
         <button
           key={key}
           type="button"
-          className={[
-            "cell",
-            isLake ? "lake" : checker,
-            isSelected ? "selected" : "",
-            isLegal ? "legal" : "",
-            isAttack ? "attack" : "",
-            inSetup ? "setup-zone" : "",
-            activeInspectId && piece?.id === activeInspectId ? "inspecting" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
+          className={clsx("cell", isLake ? "lake" : checker, {
+            selected: isSelected,
+            legal: isLegal,
+            attack: isAttack,
+            "setup-zone": inSetup,
+            inspecting: Boolean(activeInspectId && piece?.id === activeInspectId),
+          })}
           aria-label={cellAriaLabel(
             coord,
             cell,

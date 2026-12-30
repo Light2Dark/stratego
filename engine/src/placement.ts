@@ -1,6 +1,13 @@
 import { BOARD_SIZE, forEachPiece, getCell, inBounds, isLake } from "./board.js";
 import { ALL_RANKS, CLASSIC_ARMY } from "./pieces.js";
-import { Player, type Board, type Coord, type EngineError, type Player as PlayerId, type Rank } from "./types.js";
+import {
+  Player,
+  type Board,
+  type Coord,
+  type EngineError,
+  type Player as PlayerId,
+  type Rank,
+} from "./types.js";
 
 /** Blue: rows 0–3; Red: rows 6–9. */
 export function setupRows(player: PlayerId): readonly number[] {
@@ -37,7 +44,10 @@ export function validatePlacementTarget(
   coord: Coord,
 ): EngineError | null {
   if (!inBounds(coord)) {
-    return { code: "out_of_bounds", message: `Square (${coord.row},${coord.col}) is off the board` };
+    return {
+      code: "out_of_bounds",
+      message: `Square (${coord.row},${coord.col}) is off the board`,
+    };
   }
   if (isLake(coord)) {
     return { code: "lake_square", message: "Cannot place on a lake" };

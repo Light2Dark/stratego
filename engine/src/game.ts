@@ -205,14 +205,9 @@ export function placeArmy(
   return ok(current);
 }
 
-export function autoPlaceClassicArmy(
-  state: GameState,
-  player: PlayerId,
-): EngineResult<GameState> {
+export function autoPlaceClassicArmy(state: GameState, player: PlayerId): EngineResult<GameState> {
   const ranks = classicArmyRanks();
-  const coords = allSetupSquares(player).filter(
-    (c) => getCell(state.board, c)?.kind === "empty",
-  );
+  const coords = allSetupSquares(player).filter((c) => getCell(state.board, c)?.kind === "empty");
   if (coords.length < ranks.length) {
     return fail("setup_incomplete", "Not enough empty setup squares");
   }

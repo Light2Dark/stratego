@@ -6,26 +6,28 @@ Designed as a swappable module: UI, AI, and storage talk to this API; a WASM bui
 
 ## Module map
 
-| File | Responsibility |
-| --- | --- |
-| `types.ts` | Shared types + `Rank` / `Player` identities |
-| `board.ts` | 10×10 grid, lakes, cell helpers |
-| `pieces.ts` | Army composition, mobility (combat strength private) |
-| `combat.ts` | Attack resolution (locked classic rules) |
-| `placement.ts` | Setup zones + quotas |
-| `moves.ts` | Legal moves + board mutation |
-| `game.ts` | Game lifecycle API |
-| `serialize.ts` | Persistence / WASM state validation |
-| `result.ts` | `ok` / `fail` helpers |
+| File           | Responsibility                                       |
+| -------------- | ---------------------------------------------------- |
+| `types.ts`     | Shared types + `Rank` / `Player` identities          |
+| `board.ts`     | 10×10 grid, lakes, cell helpers                      |
+| `pieces.ts`    | Army composition, mobility (combat strength private) |
+| `combat.ts`    | Attack resolution (locked classic rules)             |
+| `placement.ts` | Setup zones + quotas                                 |
+| `moves.ts`     | Legal moves + board mutation                         |
+| `game.ts`      | Game lifecycle API                                   |
+| `serialize.ts` | Persistence / WASM state validation                  |
+| `result.ts`    | `ok` / `fail` helpers                                |
 
 ## Scripts
 
 ```bash
-npm install
-npm run check   # typecheck + lint + tests
-npm test
-npm run build
+pnpm install
+pnpm check   # format, lint, typecheck + tests
+pnpm test
+pnpm build
 ```
+
+Tests run through Vite+ (`vp test`).
 
 ## Public API (UI / AI oriented)
 

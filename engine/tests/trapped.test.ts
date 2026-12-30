@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { applyMove, getAllLegalMoves, hasLegalMoves, Player, Rank } from "../src/index.js";
 import { playingBoard } from "./helpers.js";
 

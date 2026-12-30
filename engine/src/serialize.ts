@@ -58,7 +58,12 @@ function isCoord(value: unknown): value is Coord {
 
 function isPiece(value: unknown): value is Piece {
   if (!isRecord(value)) return false;
-  return typeof value.id === "string" && value.id.length > 0 && isPlayer(value.owner) && isRank(value.rank);
+  return (
+    typeof value.id === "string" &&
+    value.id.length > 0 &&
+    isPlayer(value.owner) &&
+    isRank(value.rank)
+  );
 }
 
 function isCell(value: unknown, row: number, col: number): value is Cell {
@@ -107,9 +112,7 @@ function isMoveEvent(value: unknown): value is MoveEvent {
 function isGameResult(value: unknown): value is GameResult {
   if (!isRecord(value)) return false;
   return (
-    isPlayer(value.winner) &&
-    typeof value.reason === "string" &&
-    WIN_REASONS.has(value.reason)
+    isPlayer(value.winner) && typeof value.reason === "string" && WIN_REASONS.has(value.reason)
   );
 }
 

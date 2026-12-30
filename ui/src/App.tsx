@@ -6,13 +6,14 @@ import {
   type Player as PlayerId,
   type Rank,
 } from "@stratego/engine";
+import { AnimatePresence } from "motion/react";
+import { div as MotionDiv } from "motion/react-m";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { playSfx } from "./audio/sfx.js";
 import { BoardView } from "./components/BoardView.js";
-import {
-  CombatRevealBanner,
-  type CombatRevealData,
-} from "./components/CombatReveal.js";
+import { Brand } from "./components/Brand.js";
+import { Button } from "./components/Button.js";
+import { CombatRevealBanner, type CombatRevealData } from "./components/CombatReveal.js";
 import { NotesPanel } from "./components/NotesPanel.js";
 import { SettingsBar } from "./components/SettingsBar.js";
 import { SetupTray } from "./components/SetupTray.js";
@@ -49,6 +50,8 @@ type UiPhase = "pick" | "play";
 
 const AI_DELAY_MS = 380;
 const COMBAT_REVEAL_MS = 1600;
+const appClass =
+  "flex min-h-dvh flex-col items-center gap-3 px-3 pt-3 pb-5 max-[420px]:px-[0.45rem] max-[420px]:pt-2 max-[420px]:pb-4";
 
 export function App() {
   const [phase, setPhase] = useState<UiPhase>("pick");
@@ -175,10 +178,7 @@ export function App() {
     setMessage("Place your army in the highlighted zone.");
   }, []);
 
-  const remaining = useMemo(
-    () => (session ? remainingRanks(session) : null),
-    [session],
-  );
+  const remaining = useMemo(() => (session ? remainingRanks(session) : null), [session]);
 
   const legal = useMemo(() => {
     if (!session || !selected || session.mode !== "playing") return [];
@@ -297,10 +297,7 @@ export function App() {
       return session.mode === "setup" ? null : "Removed piece";
     }
     const { coord, piece } = located;
-    const permanentlyKnown = Object.prototype.hasOwnProperty.call(
-      recall.revealedRanks,
-      piece.id,
-    );
+    const permanentlyKnown = Object.prototype.hasOwnProperty.call(recall.revealedRanks, piece.id);
     const revealed =
       piece.owner === session.human ||
       flashReveal.has(piece.id) ||
@@ -312,7 +309,7 @@ export function App() {
 
   if (phase === "pick" || !session) {
     return (
-      <div className="app">
+      <div className={appClass}>
         <SidePicker onPick={onPickSide} />
         <SettingsBar
           scheme={scheme}
@@ -339,22 +336,23 @@ export function App() {
             : "Opponent turn";
 
   return (
-    <div className="app">
-      <h1 className="brand">Stratego</h1>
-      <div className="panel">
-        <div className="toolbar">
-          <div className="status">
-            Playing as <em>{session.human === Player.Red ? "Red" : "Blue"}</em>
+    <div className={appClass}>
+      <Brand />
+      <div className="flex w-full max-w-[560px] flex-col items-stretch gap-3">
+        <div className="toolbar-surface flex flex-wrap items-center justify-between gap-2 rounded-[0.45rem] px-[0.7rem] py-[0.55rem]">
+          <div className="min-w-[10rem] flex-auto text-base font-medium tracking-[0.02em] text-ink max-[420px]:text-[0.92rem]">
+            Playing as{" "}
+            <em className="font-display font-bold tracking-[0.06em] text-brass-bright not-italic">
+              {session.human === Player.Red ? "Red" : "Blue"}
+            </em>
             {" · "}
             {turnLabel}
             {message ? ` — ${message}` : ""}
           </div>
-          <div className="actions">
+          <div className="flex flex-wrap gap-[0.4rem]">
             {session.mode === "setup" ? (
               <>
-                <button
-                  type="button"
-                  className="btn"
+                <Button
                   onClick={() => {
                     const next = autoFillHuman(session);
                     if (!next) {
@@ -368,10 +366,9 @@ export function App() {
                   }}
                 >
                   Auto-place
-                </button>
-                <button
-                  type="button"
-                  className="btn primary"
+                </Button>
+                <Button
+                  variant="primary"
                   disabled={!ready}
                   onClick={() => {
                     const next = beginMatch(session);
@@ -398,30 +395,48 @@ export function App() {
                   }}
                 >
                   Start game
-                </button>
+                </Button>
               </>
             ) : (
-              <button type="button" className="btn" onClick={resetToPicker}>
-                New game
-              </button>
+              <Button onClick={resetToPicker}>New game</Button>
             )}
           </div>
         </div>
 
-        {session.mode === "finished" && session.state.result ? (
-          <div className="banner">
-            <h2>{session.state.result.winner === session.human ? "Victory" : "Defeat"}</h2>
-            <p>{reasonText(session.state.result.reason)}</p>
-            <button type="button" className="btn primary" onClick={resetToPicker}>
-              Play again
-            </button>
-          </div>
-        ) : null}
+        <AnimatePresence>
+          {session.mode === "finished" && session.state.result ? (
+            <MotionDiv
+              key="result-banner"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="banner-surface rounded-[0.5rem] px-4 py-[0.95rem] text-center"
+            >
+              <h2 className="m-0 mb-[0.35rem] font-display text-[1.35rem] tracking-[0.1em] text-brass-bright uppercase">
+                {session.state.result.winner === session.human ? "Victory" : "Defeat"}
+              </h2>
+              <p className="m-0 mb-3 text-[1.05rem] text-ink-muted">
+                {reasonText(session.state.result.reason)}
+              </p>
+              <Button variant="primary" onClick={resetToPicker}>
+                Play again
+              </Button>
+            </MotionDiv>
+          ) : null}
+        </AnimatePresence>
 
         <div className="board-stage">
-          {combatReveal ? (
-            <CombatRevealBanner reveal={combatReveal} human={session.human} scheme={scheme} />
-          ) : null}
+          <AnimatePresence>
+            {combatReveal ? (
+              <CombatRevealBanner
+                key="combat-reveal"
+                reveal={combatReveal}
+                human={session.human}
+                scheme={scheme}
+              />
+            ) : null}
+          </AnimatePresence>
           <BoardView
             board={session.state.board}
             human={session.human}

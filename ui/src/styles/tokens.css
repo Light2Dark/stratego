@@ -49,10 +49,6 @@
   --gold-btn: #e0b84a;
   --gold-btn-dark: #a87820;
 
-  --font-display: "Cinzel", "Times New Roman", serif;
-  --font-ui: "Barlow Condensed", "Segoe UI", sans-serif;
-  --font-body: "Barlow Condensed", "Segoe UI", sans-serif;
-
   --board-max: min(92vw, 560px);
   --cell: calc(var(--board-max) / 10);
   color-scheme: dark;

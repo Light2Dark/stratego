@@ -7,9 +7,9 @@ Browser Stratego board + setup UI. Talks to `@stratego/engine` only through its 
 From the repo root:
 
 ```bash
-npm install
-npm run build -w @stratego/engine
-npm run dev -w @stratego/ui
+pnpm install
+pnpm build:engine
+pnpm dev
 ```
 
 Open http://127.0.0.1:5173
@@ -17,32 +17,39 @@ Open http://127.0.0.1:5173
 ## Check
 
 ```bash
-npm run check -w @stratego/ui
+pnpm --filter @stratego/ui check
 ```
 
-Includes lint, typecheck, AI unit tests (`vitest`), and production build.
+Runs `vp check` (Oxfmt, Oxlint, typecheck), `vp test` (Vitest + Testing Library), and `vp build`.
+
+## Stack
+
+- Vite+ (`vp`) with React 19 and TypeScript
+- Tailwind CSS v4 (theme tokens + utilities) with custom surface classes for the tabletop chrome
+- Motion (`motion/react`) for combat/result transitions, honoring reduced motion
+- Vitest + Testing Library for component tests
 
 ## AI module (`src/ai/`)
 
 Swappable opponents behind `MoveAi` / `SetupAi`:
 
-| Export | Role |
-| --- | --- |
-| `heuristicMoveAi` / `defaultMoveAi` | Prefer flag takes, winning high-value captures, miner↔bomb; avoid known suicides |
-| `randomMoveAi` | Uniform random legal move (baseline / fallback) |
-| `heuristicSetupAi` / `defaultSetupAi` | Flag on back row, bombs nearby, officers forward |
-| `shuffledSetupAi` | Fully shuffled legal army |
+| Export                                | Role                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `heuristicMoveAi` / `defaultMoveAi`   | Prefer flag takes, winning high-value captures, miner↔bomb; avoid known suicides |
+| `randomMoveAi`                        | Uniform random legal move (baseline / fallback)                                  |
+| `heuristicSetupAi` / `defaultSetupAi` | Flag on back row, bombs nearby, officers forward                                 |
+| `shuffledSetupAi`                     | Fully shuffled legal army                                                        |
 
 ## Recall module (`src/recall/`)
 
 Perfect-recall presentation helpers (off by default; classic fog unchanged):
 
-| Toggle | Behaviour |
-| --- | --- |
-| Movement history | When enabled, hover / focus / long-press shows an own piece’s path this game (opponent paths reserved for permanent-reveal support) |
-| Mark moved | After a piece’s first move, show a brass corner mark; toggle hides marks without clearing `movedIds` |
-| Permanent reveals | After combat, keep known ranks visible; toggle hides labels without clearing `revealedRanks` |
-| Notes | Private game note + per-piece notes (select / focus / long-press to target a piece); toggle hides the panel and marks without clearing stored text |
+| Toggle            | Behaviour                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Movement history  | When enabled, hover / focus / long-press shows an own piece’s path this game (opponent paths reserved for permanent-reveal support)                |
+| Mark moved        | After a piece’s first move, show a brass corner mark; toggle hides marks without clearing `movedIds`                                               |
+| Permanent reveals | After combat, keep known ranks visible; toggle hides labels without clearing `revealedRanks`                                                       |
+| Notes             | Private game note + per-piece notes (select / focus / long-press to target a piece); toggle hides the panel and marks without clearing stored text |
 
 ## Play flow
 

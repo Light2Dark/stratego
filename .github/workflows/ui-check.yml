@@ -11,14 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["20.19", "22"]
+        node-version: ["22", "24"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: voidzero-dev/setup-vp@v1.23.3
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - run: npm ci
-      - run: npm run build -w @stratego/engine
-      - run: npm run check -w @stratego/ui
+          cache: true
+      - run: pnpm --filter @stratego/engine build
+      - run: pnpm --filter @stratego/ui check

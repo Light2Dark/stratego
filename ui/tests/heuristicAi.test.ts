@@ -6,7 +6,7 @@ import {
   isSetupComplete,
   opponentOf,
 } from "@stratego/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { chooseHeuristicMove, scoreAllMoves, scoreMove } from "../src/ai/heuristicAi.js";
 import { placeHeuristicArmy } from "../src/ai/setupAi.js";
 import { playingBoard } from "./helpers.js";
@@ -39,12 +39,8 @@ describe("heuristic move scoring", () => {
     );
 
     const scored = scoreAllMoves(state, Player.Red, { jitter: false });
-    const generalHit = scored.find(
-      (m) => m.from.col === 0 && m.to.row === 4 && m.to.col === 0,
-    );
-    const scoutHit = scored.find(
-      (m) => m.from.col === 1 && m.to.row === 4 && m.to.col === 1,
-    );
+    const generalHit = scored.find((m) => m.from.col === 0 && m.to.row === 4 && m.to.col === 0);
+    const scoutHit = scored.find((m) => m.from.col === 1 && m.to.row === 4 && m.to.col === 1);
     expect(generalHit && scoutHit).toBeTruthy();
     if (!generalHit || !scoutHit) return;
     expect(generalHit.score).toBeGreaterThan(scoutHit.score);
@@ -148,9 +144,7 @@ describe("heuristic move scoring", () => {
     if (!choice) return;
     expect(choice.from).toEqual({ row: 8, col: 0 });
     const legal = getLegalMoves(state, choice.from);
-    expect(legal.some((m) => m.to.row === choice.to.row && m.to.col === choice.to.col)).toBe(
-      true,
-    );
+    expect(legal.some((m) => m.to.row === choice.to.row && m.to.col === choice.to.col)).toBe(true);
   });
 
   it("returns null when the player has no legal moves", () => {

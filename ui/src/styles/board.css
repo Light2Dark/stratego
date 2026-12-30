@@ -212,13 +212,12 @@
   position: absolute;
   inset: 0;
   border-radius: 0.12rem;
-  background:
-    radial-gradient(
-      circle at var(--cx, 50%) var(--cy, 50%),
-      rgba(255, 220, 140, 0.75) 0%,
-      rgba(224, 96, 64, 0.35) 28%,
-      transparent 48%
-    );
+  background: radial-gradient(
+    circle at var(--cx, 50%) var(--cy, 50%),
+    rgba(255, 220, 140, 0.75) 0%,
+    rgba(224, 96, 64, 0.35) 28%,
+    transparent 48%
+  );
   animation: flash-out 0.5s ease-out forwards;
   z-index: 5;
 }

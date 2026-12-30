@@ -9,7 +9,7 @@ import {
   getAllLegalMoves,
   type GameState,
 } from "@stratego/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import {
   applyMoveToRecall,
   canShowMovementHistory,
@@ -112,7 +112,13 @@ describe("recall memory — movement history", () => {
     let memory: ReturnType<typeof emptyRecallMemory> = {
       ...emptyRecallMemory(),
       paths: {
-        att: { coords: [{ row: 5, col: 0 }, { row: 4, col: 0 }], frozen: false },
+        att: {
+          coords: [
+            { row: 5, col: 0 },
+            { row: 4, col: 0 },
+          ],
+          frozen: false,
+        },
         def: { coords: [{ row: 3, col: 0 }], frozen: false },
       },
     };
@@ -178,7 +184,10 @@ describe("recall memory — movement history", () => {
   });
 
   it("does not extend a path already marked frozen", () => {
-    const frozenCoords = [{ row: 1, col: 1 }, { row: 1, col: 2 }];
+    const frozenCoords = [
+      { row: 1, col: 1 },
+      { row: 1, col: 2 },
+    ];
     let memory: ReturnType<typeof emptyRecallMemory> = {
       ...emptyRecallMemory(),
       paths: {
@@ -221,20 +230,10 @@ describe("recall memory — movement history", () => {
     const known = { ...memory, revealedRanks: { b1: Rank.Scout } };
     expect(canShowMovementHistory(togglesOn, opp, Player.Red, known)).toBe(false);
     expect(
-      canShowMovementHistory(
-        { ...togglesOn, permanentReveals: true },
-        opp,
-        Player.Red,
-        known,
-      ),
+      canShowMovementHistory({ ...togglesOn, permanentReveals: true }, opp, Player.Red, known),
     ).toBe(true);
     expect(
-      canShowMovementHistory(
-        { ...togglesOn, movementHistory: false },
-        own,
-        Player.Red,
-        memory,
-      ),
+      canShowMovementHistory({ ...togglesOn, movementHistory: false }, own, Player.Red, memory),
     ).toBe(false);
   });
 
@@ -253,12 +252,8 @@ describe("recall memory — movement history", () => {
     expect(memory.revealedRanks.att).toBe(Rank.Scout);
     expect(memory.revealedRanks.def).toBe(Rank.Spy);
     expect(knownRank(memory, "def", togglesOn)).toBeNull();
-    expect(
-      knownRank(memory, "def", { ...togglesOn, permanentReveals: true }),
-    ).toBe(Rank.Spy);
-    expect(
-      knownRank(memory, "att", { ...togglesOn, permanentReveals: true }),
-    ).toBe(Rank.Scout);
+    expect(knownRank(memory, "def", { ...togglesOn, permanentReveals: true })).toBe(Rank.Spy);
+    expect(knownRank(memory, "att", { ...togglesOn, permanentReveals: true })).toBe(Rank.Scout);
   });
 
   it("keeps movedIds when mark-moved toggle is off", () => {
@@ -271,12 +266,8 @@ describe("recall memory — movement history", () => {
     });
     expect(memory.movedIds.has("m1")).toBe(true);
     expect(shouldShowMovedMark(togglesOn, memory, "m1")).toBe(false);
-    expect(
-      shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "m1"),
-    ).toBe(true);
-    expect(
-      shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "other"),
-    ).toBe(false);
+    expect(shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "m1")).toBe(true);
+    expect(shouldShowMovedMark({ ...togglesOn, markMoved: true }, memory, "other")).toBe(false);
   });
 
   it("records real engine moves into recall paths", () => {
@@ -305,14 +296,10 @@ describe("recall memory — movement history", () => {
     expect(pieceNoteFor(memory, "p1")).toBe("  likely scout  ");
     expect(memory.gameNote).toBe("Protect the left flank");
     expect(shouldShowNoteMark(togglesOn, memory, "p1")).toBe(false);
-    expect(
-      shouldShowNoteMark({ ...togglesOn, notes: true }, memory, "p1"),
-    ).toBe(true);
+    expect(shouldShowNoteMark({ ...togglesOn, notes: true }, memory, "p1")).toBe(true);
     memory = setPieceNote(memory, "p1", "   ");
     expect(pieceNoteFor(memory, "p1")).toBe("");
-    expect(Object.prototype.hasOwnProperty.call(memory.pieceNotes, "p1")).toBe(
-      false,
-    );
+    expect(Object.prototype.hasOwnProperty.call(memory.pieceNotes, "p1")).toBe(false);
     memory = setPieceNote(memory, "p2", "x".repeat(200));
     expect(pieceNoteFor(memory, "p2").length).toBe(120);
     memory = setGameNote(memory, "y".repeat(600));

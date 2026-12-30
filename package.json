@@ -1,17 +1,17 @@
 {
   "name": "stratego",
   "private": true,
-  "workspaces": [
-    "engine",
-    "ui"
-  ],
   "scripts": {
-    "build:engine": "npm run build -w @stratego/engine",
-    "dev": "npm run build:engine && npm run dev -w @stratego/ui",
-    "check": "npm run check -w @stratego/engine && npm run build:engine && npm run check -w @stratego/ui",
-    "check:ui": "npm run build:engine && npm run check -w @stratego/ui"
+    "build:engine": "pnpm --filter @stratego/engine build",
+    "dev": "pnpm build:engine && pnpm --filter @stratego/ui dev",
+    "check": "pnpm --filter @stratego/engine check && pnpm build:engine && pnpm --filter @stratego/ui check",
+    "check:ui": "pnpm build:engine && pnpm --filter @stratego/ui check"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
   },
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
-  }
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "packageManager": "pnpm@10.28.2"
 }

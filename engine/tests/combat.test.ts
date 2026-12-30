@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { resolveCombat, createPiece, Player, Rank } from "../src/index.js";
 
 const red = (rank: Rank, id = "r") => createPiece(id, Player.Red, rank);

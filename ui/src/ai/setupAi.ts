@@ -74,9 +74,7 @@ function neighbors(coord: Coord): Coord[] {
  * with shuffle inside role buckets so games are not identical.
  */
 export function placeHeuristicArmy(state: GameState, player: PlayerId): GameState | null {
-  const empty = allSetupSquares(player).filter(
-    (c) => getCell(state.board, c)?.kind === "empty",
-  );
+  const empty = allSetupSquares(player).filter((c) => getCell(state.board, c)?.kind === "empty");
   const ranks = classicArmyRanks();
   if (empty.length < ranks.length) return null;
 
@@ -145,10 +143,7 @@ export function placeHeuristicArmy(state: GameState, player: PlayerId): GameStat
 
   while (byRole.bomb.length > 0) {
     const bomb = byRole.bomb.pop();
-    const coord = takeFrom([
-      (c) => depthRows(player).includes(c.row),
-      () => true,
-    ]);
+    const coord = takeFrom([(c) => depthRows(player).includes(c.row), () => true]);
     if (!bomb || !coord) break;
     placements.push({ coord, rank: bomb });
   }
@@ -182,12 +177,7 @@ export function placeHeuristicArmy(state: GameState, player: PlayerId): GameStat
     return null;
   }
 
-  if (
-    !placeBucket(byRole.scout, [
-      (c) => frontRows(player).includes(c.row),
-      () => true,
-    ])
-  ) {
+  if (!placeBucket(byRole.scout, [(c) => frontRows(player).includes(c.row), () => true])) {
     return null;
   }
 
@@ -217,9 +207,7 @@ export function placeHeuristicArmy(state: GameState, player: PlayerId): GameStat
 export function placeShuffledArmy(state: GameState, player: PlayerId): GameState | null {
   const ranks = classicArmyRanks();
   shuffleInPlace(ranks);
-  const coords = allSetupSquares(player).filter(
-    (c) => getCell(state.board, c)?.kind === "empty",
-  );
+  const coords = allSetupSquares(player).filter((c) => getCell(state.board, c)?.kind === "empty");
   shuffleInPlace(coords);
   if (coords.length < ranks.length) return null;
 

@@ -1,0 +1,59 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vite-plus/test";
+import { App } from "../src/App.js";
+import { Providers } from "../src/Providers.js";
+
+function renderApp() {
+  return render(
+    <Providers>
+      <App />
+    </Providers>,
+  );
+}
+
+describe("App flow", () => {
+  it("picks a side, auto-places an army, and starts a playable board", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    expect(screen.getByRole("heading", { name: "Stratego" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Play as Red, bottom ranks" }));
+
+    expect(screen.getByRole("group", { name: "Pieces to place" })).toBeInTheDocument();
+    const startButton = screen.getByRole("button", { name: "Start game" });
+    expect(startButton).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: "Auto-place" }));
+    expect(startButton).toBeEnabled();
+    await user.click(startButton);
+
+    const board = screen.getByRole("group", { name: "Stratego board" });
+    expect(within(board).getAllByRole("button")).toHaveLength(100);
+    expect(within(board).getAllByRole("button", { name: /, your / })).toHaveLength(40);
+
+    const lakes = within(board).getAllByRole("button", { name: /, lake$/ });
+    expect(lakes).toHaveLength(8);
+    for (const lake of lakes) {
+      expect(lake).toBeDisabled();
+    }
+  });
+
+  it("toggles settings that expose notes and alternate rank labels", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Play as Red, bottom ranks" }));
+
+    expect(screen.queryByRole("group", { name: "Private notes" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: "Notes" }));
+
+    const notes = screen.getByRole("group", { name: "Private notes" });
+    const gameNote = within(notes).getByLabelText("Game note");
+    await user.type(gameNote, "Watch the left flank");
+    expect(gameNote).toHaveValue("Watch the left flank");
+
+    const labels = screen.getByLabelText("Labels");
+    await user.selectOptions(labels, "alternate");
+    expect(labels).toHaveValue("alternate");
+  });
+});

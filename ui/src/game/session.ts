@@ -95,14 +95,15 @@ export function remainingRanks(session: Session): Record<Rank, number> {
   return out;
 }
 
-function placeAiArmy(state: GameState, player: PlayerId, setupAi: SetupAi = defaultSetupAi): GameState | null {
+function placeAiArmy(
+  state: GameState,
+  player: PlayerId,
+  setupAi: SetupAi = defaultSetupAi,
+): GameState | null {
   return setupAi.placeArmy(state, player) ?? placeShuffledArmy(state, player);
 }
 
-export function beginMatch(
-  session: Session,
-  setupAi: SetupAi = defaultSetupAi,
-): Session | null {
+export function beginMatch(session: Session, setupAi: SetupAi = defaultSetupAi): Session | null {
   if (!humanSetupReady(session)) return null;
   const ai = opponentOf(session.human);
   let state = session.state;

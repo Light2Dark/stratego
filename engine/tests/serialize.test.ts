@@ -1,11 +1,5 @@
-import { describe, expect, it } from "vitest";
-import {
-  Player,
-  Rank,
-  STATE_VERSION,
-  deserializeGame,
-  serializeGame,
-} from "../src/index.js";
+import { describe, expect, it } from "vite-plus/test";
+import { Player, Rank, STATE_VERSION, deserializeGame, serializeGame } from "../src/index.js";
 import { move, must, playingBoard, startClassicGame } from "./helpers.js";
 import { getAllLegalMoves } from "../src/index.js";
 
@@ -25,9 +19,9 @@ describe("serialize / deserialize", () => {
 
   it("rejects garbage, missing version, and incomplete boards", () => {
     expect(deserializeGame("{}").ok).toBe(false);
-    expect(
-      deserializeGame(JSON.stringify({ board: [], phase: "playing", turn: "red" })).ok,
-    ).toBe(false);
+    expect(deserializeGame(JSON.stringify({ board: [], phase: "playing", turn: "red" })).ok).toBe(
+      false,
+    );
     expect(deserializeGame("not-json").ok).toBe(false);
 
     const sample = playingBoard([
@@ -60,11 +54,9 @@ describe("serialize / deserialize", () => {
         return cell;
       }),
     );
-    expect(
-      deserializeGame(
-        JSON.stringify({ version: STATE_VERSION, ...sample, board }),
-      ).ok,
-    ).toBe(false);
+    expect(deserializeGame(JSON.stringify({ version: STATE_VERSION, ...sample, board })).ok).toBe(
+      false,
+    );
   });
 
   it("rejects lake/cell mismatches", () => {

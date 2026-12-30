@@ -37,8 +37,7 @@ export function applyMoveToRecall(memory: RecallMemory, event: MoveEvent): Recal
   if (existing?.frozen) return memory;
 
   const prior = existing?.coords ?? [];
-  const nextCoords =
-    prior.length === 0 ? [event.from, event.to] : [...prior, event.to];
+  const nextCoords = prior.length === 0 ? [event.from, event.to] : [...prior, event.to];
   paths[moverId] = { coords: nextCoords, frozen: false };
 
   const movedIds = new Set(memory.movedIds);

@@ -1,5 +1,6 @@
 import { Player, type Player as PlayerId, type Rank } from "@stratego/engine";
 import { HiddenEmblem, PieceEmblem } from "../art/pieceEmblems.js";
+import { clsx } from "clsx";
 import { rankLabel, type LabelScheme } from "../ranks.js";
 
 type Props = {
@@ -35,7 +36,13 @@ export function PieceToken({
   // Span so the token can nest inside <button> (tray) without invalid HTML.
   return (
     <span
-      className={`piece ${color}${faceRank !== null ? "" : " hidden-face"}${moving ? " moving" : ""}${hit ? " hit" : ""}${hasMoved ? " moved" : ""}${hasNote ? " noted" : ""} size-${size}`}
+      className={clsx("piece", color, `size-${size}`, {
+        "hidden-face": faceRank === null,
+        moving,
+        hit,
+        moved: hasMoved,
+        noted: hasNote,
+      })}
       aria-hidden
     >
       <span className="piece-face">
