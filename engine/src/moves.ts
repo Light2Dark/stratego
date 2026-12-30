@@ -22,6 +22,7 @@ import type {
   MoveEvent,
   Piece,
   Player,
+  TwoSquareRun,
 } from "./types.js";
 
 export type LegalMove = {
@@ -105,8 +106,8 @@ export function isLegalDestination(
   return null;
 }
 
-/** Orthogonal rays used by both listing and (via isLegalDestination) apply. */
-function orthogonalDestinations(board: Board, from: Coord, piece: Piece): LegalMove[] {
+function orthogonalDestinations(state: GameState, from: Coord, piece: Piece): LegalMove[] {
+  const { board } = state;
   const moves: LegalMove[] = [];
   const maxSteps = canMoveAnyDistance(piece.rank) ? BOARD_RAY_LIMIT : 1;
 
@@ -117,11 +118,33 @@ function orthogonalDestinations(board: Board, from: Coord, piece: Piece): LegalM
       if (isLegalDestination(board, from, to, piece) !== null) break;
       const cell = getCell(board, to);
       const isAttack = cell?.kind === "piece";
-      moves.push({ to, isAttack });
+      if (!violatesTwoSquareRule(state, piece, from, to)) moves.push({ to, isAttack });
       if (isAttack) break;
     }
   }
   return moves;
+}
+
+function continuesTwoSquareRun(run: TwoSquareRun, piece: Piece, from: Coord, to: Coord): boolean {
+  return run.pieceId === piece.id && coordsEqual(run.to, from) && coordsEqual(run.from, to);
+}
+
+export function violatesTwoSquareRule(
+  state: GameState,
+  piece: Piece,
+  from: Coord,
+  to: Coord,
+): boolean {
+  const run = state.twoSquareRuns[piece.owner];
+  return run?.count === 3 && continuesTwoSquareRun(run, piece, from, to);
+}
+
+export function advanceTwoSquareRun(state: GameState, move: MoveEvent): TwoSquareRun {
+  const { mover, from, to } = move;
+  const previous = state.twoSquareRuns[mover.owner];
+  const continuing = previous && continuesTwoSquareRun(previous, mover, from, to);
+  const count = continuing ? (previous.count === 1 ? 2 : 3) : 1;
+  return { pieceId: mover.id, from, to, count };
 }
 
 const BOARD_RAY_LIMIT = 9;
@@ -134,7 +157,7 @@ function playingProbe(state: GameState, player: Player): GameState | null {
 export function listLegalMoves(state: GameState, from: Coord): LegalMove[] {
   const source = validateMoveSource(state, from, state.turn);
   if ("error" in source) return [];
-  return orthogonalDestinations(state.board, from, source.piece);
+  return orthogonalDestinations(state, from, source.piece);
 }
 
 /**

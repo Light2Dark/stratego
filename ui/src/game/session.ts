@@ -10,7 +10,6 @@ import {
   createGame,
   getCell,
   getLegalMoves,
-  hasLegalMoves,
   isInSetupZone,
   isSetupComplete,
   opponentOf,
@@ -118,14 +117,6 @@ export function beginMatch(session: Session, setupAi: SetupAi = defaultSetupAi):
   const aiConfirm = confirmSetup(state, ai);
   if (!aiConfirm.ok) return null;
   state = aiConfirm.value;
-
-  if (state.phase === "playing" && !hasLegalMoves(state, state.turn)) {
-    state = {
-      ...state,
-      phase: "finished",
-      result: { winner: opponentOf(state.turn), reason: "no_legal_moves" },
-    };
-  }
 
   return {
     ...session,

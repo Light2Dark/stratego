@@ -53,6 +53,7 @@ export function playingBoard(
     setupConfirmed: { [Player.Red]: true, [Player.Blue]: true },
     result: null,
     lastMove: null,
+    twoSquareRuns: {},
     nextPieceId: nextId + pieces.length + 1,
   };
 }

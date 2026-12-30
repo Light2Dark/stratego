@@ -1,4 +1,4 @@
-import { BOARD_SIZE, isLake } from "./board.js";
+import { BOARD_SIZE, isLake, isOrthogonal } from "./board.js";
 import { ALL_RANKS } from "./pieces.js";
 import {
   Player,
@@ -13,6 +13,7 @@ import {
   type Piece,
   type Player as PlayerId,
   type Rank as RankId,
+  type TwoSquareRun,
 } from "./types.js";
 
 export const STATE_VERSION = 1 as const;
@@ -125,6 +126,25 @@ function isSetupConfirmed(value: unknown): value is Record<PlayerId, boolean> {
   );
 }
 
+function isTwoSquareRun(value: unknown): value is TwoSquareRun {
+  return (
+    isRecord(value) &&
+    typeof value.pieceId === "string" &&
+    value.pieceId.length > 0 &&
+    isCoord(value.from) &&
+    isCoord(value.to) &&
+    isOrthogonal(value.from, value.to) &&
+    (value.count === 1 || value.count === 2 || value.count === 3)
+  );
+}
+
+function isTwoSquareRuns(value: unknown): value is GameState["twoSquareRuns"] {
+  return (
+    isRecord(value) &&
+    Object.entries(value).every(([player, run]) => isPlayer(player) && isTwoSquareRun(run))
+  );
+}
+
 /** Structural validation for persistence / WASM boundary. */
 export function parseGameState(value: unknown): GameState | null {
   if (!isRecord(value)) return null;
@@ -137,6 +157,19 @@ export function parseGameState(value: unknown): GameState | null {
   if (!isSetupConfirmed(value.setupConfirmed)) return null;
   if (value.result !== null && !isGameResult(value.result)) return null;
   if (value.lastMove !== null && !isMoveEvent(value.lastMove)) return null;
+  let twoSquareRuns: GameState["twoSquareRuns"] = {};
+  if (value.twoSquareRuns === undefined) {
+    // Older saves only recorded the latest move, so recover the run we can see.
+    if (value.lastMove) {
+      const { mover, from, to } = value.lastMove;
+      if (isOrthogonal(from, to)) {
+        twoSquareRuns = { [mover.owner]: { pieceId: mover.id, from, to, count: 1 } };
+      }
+    }
+  } else {
+    if (!isTwoSquareRuns(value.twoSquareRuns)) return null;
+    twoSquareRuns = value.twoSquareRuns;
+  }
   if (
     typeof value.nextPieceId !== "number" ||
     !Number.isSafeInteger(value.nextPieceId) ||
@@ -159,6 +192,7 @@ export function parseGameState(value: unknown): GameState | null {
     setupConfirmed: value.setupConfirmed,
     result: value.result,
     lastMove: value.lastMove,
+    twoSquareRuns,
     nextPieceId: value.nextPieceId,
   };
 }

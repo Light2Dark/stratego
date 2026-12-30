@@ -64,6 +64,13 @@ export type MoveEvent = {
   readonly combat: CombatOutcome | null;
 };
 
+export type TwoSquareRun = {
+  readonly pieceId: string;
+  readonly from: Coord;
+  readonly to: Coord;
+  readonly count: 1 | 2 | 3;
+};
+
 export type GameState = {
   readonly phase: GamePhase;
   readonly board: Board;
@@ -71,6 +78,7 @@ export type GameState = {
   readonly setupConfirmed: Readonly<Record<Player, boolean>>;
   readonly result: GameResult | null;
   readonly lastMove: MoveEvent | null;
+  readonly twoSquareRuns: Readonly<Partial<Record<Player, TwoSquareRun>>>;
   readonly nextPieceId: number;
 };
 
@@ -83,6 +91,7 @@ export type EngineErrorCode =
   | "immobile_piece"
   | "illegal_path"
   | "blocked_path"
+  | "two_square_rule"
   | "wrong_phase"
   | "setup_incomplete"
   | "setup_already_confirmed"

@@ -7,12 +7,14 @@ import {
   placePieceOnBoard,
 } from "./board.js";
 import {
+  advanceTwoSquareRun,
   applyMoveOnBoard,
   listAllLegalMoves,
   listLegalMoves,
   playerHasAnyMovablePiece,
   playerHasLegalMoves,
   validateMoveSource,
+  violatesTwoSquareRule,
   type LegalMove,
 } from "./moves.js";
 import {
@@ -48,6 +50,7 @@ export function createGame(options: CreateGameOptions = {}): GameState {
     setupConfirmed: { [Player.Red]: false, [Player.Blue]: false },
     result: null,
     lastMove: null,
+    twoSquareRuns: {},
     nextPieceId: 1,
   };
 }
@@ -110,11 +113,12 @@ export function confirmSetup(state: GameState, player: PlayerId): EngineResult<G
 
   const setupConfirmed = { ...state.setupConfirmed, [player]: true };
   const bothReady = setupConfirmed[Player.Red] && setupConfirmed[Player.Blue];
-  return ok({
+  const next: GameState = {
     ...state,
     setupConfirmed,
     phase: bothReady ? "playing" : "setup",
-  });
+  };
+  return ok(bothReady ? checkTurnMobility(next) : next);
 }
 
 export function getLegalMoves(state: GameState, from: Coord): LegalMove[] {
@@ -137,11 +141,22 @@ export function applyMove(state: GameState, from: Coord, to: Coord): EngineResul
   const player = state.turn;
   const source = validateMoveSource(state, from, player);
   if ("error" in source) return { ok: false, error: source.error };
+  if (violatesTwoSquareRule(state, source.piece, from, to)) {
+    return fail(
+      "two_square_rule",
+      "A piece may move between the same two squares only three times in a row",
+    );
+  }
 
   const applied = applyMoveOnBoard(state.board, from, to, source.piece);
   if ("error" in applied) return { ok: false, error: applied.error };
 
-  let next: GameState = { ...state, board: applied.board, lastMove: applied.event };
+  const next: GameState = {
+    ...state,
+    board: applied.board,
+    lastMove: applied.event,
+    twoSquareRuns: { ...state.twoSquareRuns, [player]: advanceTwoSquareRun(state, applied.event) },
+  };
 
   if (applied.flagCapturedBy) {
     return ok(finish(next, applied.flagCapturedBy, "flag_captured"));
@@ -151,11 +166,13 @@ export function applyMove(state: GameState, from: Coord, to: Coord): EngineResul
   const immobileLoss = detectNoMovableLoss(next, player, opponent);
   if (immobileLoss) return ok(finish(next, immobileLoss.winner, immobileLoss.reason));
 
-  next = { ...next, turn: opponent };
-  if (!playerHasLegalMoves(next, next.turn)) {
-    return ok(finish(next, opponentOf(next.turn), "no_legal_moves"));
-  }
-  return ok(next);
+  return ok(checkTurnMobility({ ...next, turn: opponent }));
+}
+
+function checkTurnMobility(state: GameState): GameState {
+  return playerHasLegalMoves(state, state.turn)
+    ? state
+    : finish(state, opponentOf(state.turn), "no_legal_moves");
 }
 
 function detectNoMovableLoss(
