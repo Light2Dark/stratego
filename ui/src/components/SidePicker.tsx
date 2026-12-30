@@ -7,8 +7,8 @@ type Props = {
 };
 
 const sides = [
-  { player: Player.Red, name: "Red", ranks: "Bottom ranks" },
-  { player: Player.Blue, name: "Blue", ranks: "Top ranks" },
+  { player: Player.Red, name: "Red", turn: "You move first" },
+  { player: Player.Blue, name: "Blue", turn: "You move second" },
 ] as const;
 
 export function SidePicker({ onPick }: Props) {
@@ -16,14 +16,14 @@ export function SidePicker({ onPick }: Props) {
     <div className="side-picker mt-5 grid gap-4 text-center">
       <Brand />
       <p className="m-0 max-w-[28rem] text-center text-[1.05rem] font-medium tracking-[0.03em] text-ink-muted">
-        Choose your army. Place your forty on the parchment. Outwit a simple AI opponent.
+        Choose your army and battle against a simple AI opponent.
       </p>
       <div className="grid grid-cols-2 gap-[0.85rem]">
-        {sides.map(({ player, name, ranks }) => (
+        {sides.map(({ player, name, turn }) => (
           <button
             key={player}
             type="button"
-            aria-label={`Play as ${name}, ${ranks.toLowerCase()}`}
+            aria-label={`Play as ${name}, ${turn.toLowerCase()}`}
             className="side-btn-surface cursor-pointer rounded-[0.55rem] px-[0.85rem] pt-[1.35rem] pb-[1.15rem]"
             onClick={() => {
               onPick(player);
@@ -42,7 +42,7 @@ export function SidePicker({ onPick }: Props) {
               {name}
             </strong>
             <span className="mt-[0.2rem] block text-[0.95rem] tracking-[0.04em] text-ink-muted">
-              {ranks}
+              {turn}
             </span>
           </button>
         ))}

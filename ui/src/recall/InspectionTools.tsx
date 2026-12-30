@@ -1,23 +1,27 @@
 import type { Coord } from "@stratego/engine";
+import { toDisplay } from "../game/orientation.js";
 import type { useInspection } from "./useInspection.js";
 
 type Props = {
   inspect: ReturnType<typeof useInspection>;
   path: readonly Coord[];
   preview: boolean;
+  flipped: boolean;
 };
 
-function describeMove(path: readonly Coord[], index: number) {
+function describeMove(path: readonly Coord[], index: number, flipped: boolean) {
   const from = path[index - 1];
   const to = path[index];
   if (!from || !to) return "";
-  const dx = to.col - from.col;
-  const dy = to.row - from.row;
+  const shownFrom = toDisplay(from, flipped);
+  const shownTo = toDisplay(to, flipped);
+  const dx = shownTo.col - shownFrom.col;
+  const dy = shownTo.row - shownFrom.row;
   const direction = dx > 0 ? "right" : dx < 0 ? "left" : dy > 0 ? "down" : "up";
   return `${direction} ${Math.abs(dx) + Math.abs(dy)}`;
 }
 
-export function InspectionTools({ inspect, path, preview }: Props) {
+export function InspectionTools({ inspect, path, preview, flipped }: Props) {
   const moves = path.length - 1;
   const step = inspect.step;
   return (
@@ -36,7 +40,9 @@ export function InspectionTools({ inspect, path, preview }: Props) {
       {moves >= 0 ? (
         <>
           <span className="sr-only" role="status">
-            {moves === 0 ? "Unmoved" : path.map((_, index) => describeMove(path, index)).join(" ")}
+            {moves === 0
+              ? "Unmoved"
+              : path.map((_, index) => describeMove(path, index, flipped)).join(" ")}
           </span>
           {preview ? null : (
             <>
@@ -54,7 +60,7 @@ export function InspectionTools({ inspect, path, preview }: Props) {
               ) : null}
               <span>
                 {step !== null
-                  ? `${step}/${moves} · ${describeMove(path, step)}`
+                  ? `${step}/${moves} · ${describeMove(path, step, flipped)}`
                   : moves === 0
                     ? "Unmoved"
                     : `${moves} ${moves === 1 ? "move" : "moves"}`}

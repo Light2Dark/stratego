@@ -25,6 +25,7 @@ import {
   type RecallToggles,
 } from "../recall/index.js";
 import { useInspection } from "../recall/useInspection.js";
+import { toBoard, toDisplay } from "../game/orientation.js";
 import { MoveMark } from "./MoveMark.js";
 import { PieceToken } from "./PieceToken.js";
 
@@ -60,12 +61,13 @@ export function BoardView({
   onCell,
   onNoteTarget,
 }: Props) {
+  const flipped = human === Player.Blue;
   const legalKeys = useMemo(() => new Set(legal.map(coordKey)), [legal]);
   const moveStamp = lastMove
     ? `${coordKey(lastMove.from)}-${coordKey(lastMove.to)}-${lastMove.mover.id}`
     : null;
   const animKey = lastMove ? coordKey(lastMove.to) : null;
-  const duel = revealingCombat && lastMove ? combatSquares(lastMove) : null;
+  const duel = revealingCombat && lastMove ? combatSquares(lastMove, flipped) : null;
 
   const showTools = toggles.movementHistory && !setupHighlight;
   const historyEnabled = showTools && !revealingCombat;
@@ -89,20 +91,23 @@ export function BoardView({
   }, []);
 
   const cells = [];
-  for (let row = 0; row < BOARD_SIZE; row++) {
-    for (let col = 0; col < BOARD_SIZE; col++) {
-      const coord = { row, col };
+  for (let displayRow = 0; displayRow < BOARD_SIZE; displayRow++) {
+    for (let displayCol = 0; displayCol < BOARD_SIZE; displayCol++) {
+      const display = { row: displayRow, col: displayCol };
+      const coord = toBoard(display, flipped);
       const key = coordKey(coord);
       const fighter = duel?.get(key);
       const cell: Cell | undefined = fighter
         ? { kind: "piece", piece: fighter.piece }
-        : board[row]?.[col];
+        : board[coord.row]?.[coord.col];
       if (!cell) continue;
       const isLake = cell.kind === "lake";
       const isSelected = selected !== null && coordsEqual(selected, coord);
       const isLegal = legalKeys.has(key);
       const isAttack = isLegal && cell.kind === "piece" && cell.piece.owner !== human;
       const inSetup = setupHighlight && isInSetupZone(human, coord);
+      const west = toBoard({ row: displayRow, col: displayCol - 1 }, flipped);
+      const north = toBoard({ row: displayRow - 1, col: displayCol }, flipped);
       const isMoving =
         !duel &&
         animKey === key &&
@@ -119,6 +124,7 @@ export function BoardView({
             })
           : undefined;
       const mark = markOwner && recall.lastMoves[markOwner];
+      const markTo = mark ? toDisplay(mark.to, flipped) : null;
       const piece = cell.kind === "piece" ? cell.piece : null;
       const permanentlyKnown = piece !== null && knownRank(recall, piece.id, toggles) !== null;
       const revealed =
@@ -135,8 +141,8 @@ export function BoardView({
             lake: isLake,
             fighter: !!fighter,
             defeated: fighter?.defeated,
-            "lake-east": isLake && board[row]?.[col - 1]?.kind === "lake",
-            "lake-south": isLake && board[row - 1]?.[col]?.kind === "lake",
+            "lake-east": isLake && board[west.row]?.[west.col]?.kind === "lake",
+            "lake-south": isLake && board[north.row]?.[north.col]?.kind === "lake",
             selected: isSelected,
             legal: isLegal,
             attack: isAttack,
@@ -146,12 +152,12 @@ export function BoardView({
           })}
           style={fighter ? { transformOrigin: fighter.origin } : undefined}
           aria-description={
-            mark
-              ? `${markOwner} ${mark.combat ? "attack" : "move"} to row ${mark.to.row + 1}, column ${mark.to.col + 1}`
+            mark && markTo
+              ? `${markOwner} ${mark.combat ? "attack" : "move"} to row ${markTo.row + 1}, column ${markTo.col + 1}`
               : undefined
           }
           aria-label={cellAriaLabel(
-            coord,
+            display,
             cell,
             human,
             revealed,
@@ -227,7 +233,7 @@ export function BoardView({
             suppressClickKey.current = null;
           }}
         >
-          {mark ? <MoveMark move={mark} owner={markOwner} /> : null}
+          {mark ? <MoveMark move={mark} owner={markOwner} flipped={flipped} /> : null}
           {piece ? (
             <PieceToken
               key={isMoving && moveStamp ? `${key}-${moveStamp}` : key}
@@ -254,11 +260,16 @@ export function BoardView({
           aria-label="Stratego board"
         >
           {cells}
-          <MovementTrail path={trailPath} step={step} />
+          <MovementTrail path={trailPath} step={step} flipped={flipped} />
         </div>
       </div>
       {showTools ? (
-        <InspectionTools inspect={inspect} path={trailPath} preview={previewId !== null} />
+        <InspectionTools
+          inspect={inspect}
+          path={trailPath}
+          preview={previewId !== null}
+          flipped={flipped}
+        />
       ) : null}
     </>
   );
@@ -285,7 +296,7 @@ function cellAriaLabel(
 }
 
 // A long-range attacker fights from the final open square on its approach.
-function combatSquares({ from, to, combat }: MoveEvent) {
+function combatSquares({ from, to, combat }: MoveEvent, flipped: boolean) {
   if (!combat) return null;
   const approach = {
     row: to.row + Math.sign(from.row - to.row),
@@ -298,7 +309,9 @@ function combatSquares({ from, to, combat }: MoveEvent) {
     return `${(anchor - a) * 100}%`;
   }
   function origin(a: Coord, b: Coord) {
-    return `${pivot(a.col, b.col)} ${pivot(a.row, b.row)}`;
+    const displayA = toDisplay(a, flipped);
+    const displayB = toDisplay(b, flipped);
+    return `${pivot(displayA.col, displayB.col)} ${pivot(displayA.row, displayB.row)}`;
   }
   return new Map([
     [

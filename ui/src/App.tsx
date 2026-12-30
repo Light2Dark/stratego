@@ -1,6 +1,5 @@
 import {
   BOARD_SIZE,
-  Player,
   coordsEqual,
   getPieceAt,
   type Coord,
@@ -17,6 +16,8 @@ import { BoardView } from "./components/BoardView.js";
 import { ArmyReport, ArmyStrip } from "./components/ArmyReport.js";
 import { FormationTools } from "./components/FormationTools.js";
 import { rearrange } from "./game/formations.js";
+import { clearMatch, loadMatch, saveMatch } from "./game/matchStorage.js";
+import { useRoute } from "./router.js";
 import { Brand } from "./components/Brand.js";
 import { Button } from "./components/Button.js";
 import { NotesPanel } from "./components/NotesPanel.js";
@@ -31,6 +32,7 @@ import {
   clearHumanPiece,
   humanSetupReady,
   legalTargets,
+  opponentOf,
   placeHumanPiece,
   playHumanMove,
   remainingRanks,
@@ -50,33 +52,62 @@ import {
   type RecallToggles,
 } from "./recall/index.js";
 
-type UiPhase = "pick" | "play";
-
 const AI_DELAY_MS = 380;
 const COMBAT_REVEAL_MS = 1600;
 const appClass =
   "flex min-h-dvh flex-col items-center gap-3 px-3 pt-3 pb-5 max-[420px]:px-[0.45rem] max-[420px]:pt-2 max-[420px]:pb-4";
 
 export function App() {
-  const [phase, setPhase] = useState<UiPhase>("pick");
-  const [session, setSession] = useState<Session | null>(null);
+  const { route, navigate } = useRoute();
+  const [boot] = useState(() => loadMatch());
+  const [session, setSession] = useState<Session | null>(boot?.session ?? null);
   const [selectedRank, setSelectedRank] = useState<Rank | null>(null);
   const [selected, setSelected] = useState<Coord | null>(null);
   const [scene, setScene] = useState(preferredScene);
   const [scheme, setScheme] = useState<LabelScheme>("default");
   const [muted, setMutedState] = useState(isMuted);
   const [toggles, setToggles] = useState<RecallToggles>(DEFAULT_RECALL_TOGGLES);
-  const [recall, setRecall] = useState<RecallMemory>(() => emptyRecallMemory());
+  const [recall, setRecall] = useState<RecallMemory>(() => boot?.recall ?? emptyRecallMemory());
   const [combatReveal, setCombatReveal] = useState<CombatOutcome | null>(null);
   const [notePieceId, setNotePieceId] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => {
+    const saved = boot?.session;
+    if (!saved) return "";
+    if (saved.mode === "setup") return "Place your army in the highlighted zone.";
+    if (saved.mode === "finished" && saved.state.result) {
+      return saved.state.result.winner === saved.human
+        ? `You win — ${reasonText(saved.state.result.reason)}.`
+        : `Defeat — ${reasonText(saved.state.result.reason)}.`;
+    }
+    return saved.state.turn === saved.human ? "Make a move." : "Opponent is thinking…";
+  });
   const aiEpoch = useRef(0);
   const sessionRef = useRef<Session | null>(null);
-  const lastRecallMove = useRef<Session["state"]["lastMove"]>(null);
+  const lastRecallMove = useRef<Session["state"]["lastMove"]>(boot?.session.state.lastMove ?? null);
 
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);
+
+  useEffect(() => {
+    if (session) saveMatch(session, recall);
+    else clearMatch();
+  }, [session, recall]);
+
+  useEffect(() => {
+    if (route === "/setup") {
+      if (!session) navigate("/", { replace: true });
+      else if (session.mode !== "setup") navigate("/game", { replace: true });
+    } else if (route === "/game") {
+      if (!session) navigate("/", { replace: true });
+      else if (session.mode === "setup") navigate("/setup", { replace: true });
+    }
+  }, [route, session, navigate]);
+
+  useEffect(() => {
+    document.title =
+      route === "/setup" ? "Stratego · Setup" : route === "/game" ? "Stratego · Game" : "Stratego";
+  }, [route]);
 
   useEffect(() => {
     if (!session || session.mode === "setup") return;
@@ -89,7 +120,6 @@ export function App() {
   const resetToPicker = useCallback(() => {
     stopSfx();
     aiEpoch.current += 1;
-    setPhase("pick");
     setSession(null);
     setSelected(null);
     setSelectedRank(null);
@@ -98,7 +128,8 @@ export function App() {
     setNotePieceId(null);
     lastRecallMove.current = null;
     setMessage("");
-  }, []);
+    navigate("/", { replace: true });
+  }, [navigate]);
 
   const presentMove = useCallback((next: Session): boolean => {
     const move = next.state.lastMove;
@@ -138,6 +169,7 @@ export function App() {
 
   useEffect(() => {
     if (combatReveal) return;
+    if (route !== "/game") return;
     if (!session || session.mode !== "playing") return;
     if (session.state.turn === session.human) return;
 
@@ -168,16 +200,23 @@ export function App() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [session, combatReveal, presentMove]);
+  }, [route, session, combatReveal, presentMove]);
 
-  const onPickSide = useCallback((side: PlayerId) => {
-    playSfx("ui");
-    setSession(startSession(side));
-    setPhase("play");
-    setSelectedRank(null);
-    setSelected(null);
-    setMessage("Place your army in the highlighted zone.");
-  }, []);
+  const onPickSide = useCallback(
+    (side: PlayerId) => {
+      playSfx("ui");
+      setSession(startSession(side));
+      setSelectedRank(null);
+      setSelected(null);
+      setCombatReveal(null);
+      setRecall(emptyRecallMemory());
+      setNotePieceId(null);
+      lastRecallMove.current = null;
+      setMessage("Place your army in the highlighted zone.");
+      navigate("/setup");
+    },
+    [navigate],
+  );
 
   const remaining = useMemo(() => (session ? remainingRanks(session) : null), [session]);
 
@@ -326,28 +365,37 @@ export function App() {
     return `${side} ${who} · r${coord.row + 1}c${coord.col + 1}`;
   }, [session, notePieceId, toggles.notes, toggles.permanentReveals, recall, combatReveal]);
 
-  const settings = (
-    <details className="field-settings">
-      <summary>Game settings</summary>
-      <SettingsBar
-        scene={scene}
-        onScene={(next) => {
-          setScene(next);
-          rememberScene(next);
-        }}
-        scheme={scheme}
-        onScheme={setScheme}
-        muted={muted}
-        onMuted={(next) => {
-          setMuted(next);
-          setMutedState(next);
-          if (!next) playSfx("select");
-        }}
-        toggles={toggles}
-        onToggles={setToggles}
-      />
-    </details>
+  const settingsBar = (
+    <SettingsBar
+      scene={scene}
+      onScene={(next) => {
+        setScene(next);
+        rememberScene(next);
+      }}
+      scheme={scheme}
+      onScheme={setScheme}
+      muted={muted}
+      onMuted={(next) => {
+        setMuted(next);
+        setMutedState(next);
+        if (!next) playSfx("select");
+      }}
+      toggles={toggles}
+      onToggles={setToggles}
+    />
   );
+  const settings =
+    route === "/setup" ? (
+      <section className="field-settings" aria-label="Game settings">
+        <h2>Game settings</h2>
+        {settingsBar}
+      </section>
+    ) : (
+      <details className="field-settings">
+        <summary>Game settings</summary>
+        {settingsBar}
+      </details>
+    );
   const background = (
     <div
       aria-hidden="true"
@@ -356,7 +404,7 @@ export function App() {
       style={{ backgroundImage: `url("${scene.image}")` }}
     />
   );
-  if (phase === "pick" || !session) {
+  if (!session || route !== (session.mode === "setup" ? "/setup" : "/game")) {
     return (
       <div className={appClass}>
         {background}
@@ -367,6 +415,7 @@ export function App() {
   }
 
   const ready = humanSetupReady(session);
+  const opponent = opponentOf(session.human);
   const turnLabel =
     session.mode === "setup"
       ? "Setup"
@@ -381,12 +430,18 @@ export function App() {
   return (
     <div className={appClass}>
       {background}
-      <div className="battlefield" data-mode={combatReveal ? "playing" : session.mode}>
+      <div
+        className="battlefield"
+        data-mode={combatReveal ? "playing" : session.mode}
+        data-human={session.human.toLowerCase()}
+      >
         <header className="field-header">
           <Brand />
-          <Button size="small" onClick={resetToPicker}>
-            {session.mode === "setup" ? "Back" : "New game"}
-          </Button>
+          {session.mode === "setup" ? (
+            <Button size="small" onClick={resetToPicker}>
+              Back
+            </Button>
+          ) : null}
         </header>
         <div className="field-status" role="status">
           <h2>
@@ -417,7 +472,6 @@ export function App() {
         ) : (
           <ArmyReport
             human={session.human}
-            remaining={recall.remaining}
             active={session.mode === "playing" && !combatReveal ? session.state.turn : null}
           />
         )}
@@ -454,6 +508,7 @@ export function App() {
                 setSelected(null);
                 setRecall((prev) => seedRecallFromBoard(next.state.board, prev));
                 lastRecallMove.current = next.state.lastMove;
+                navigate("/game", { replace: true });
                 if (next.mode === "finished" && next.state.result) {
                   setMessage(
                     next.state.result.winner === next.human
@@ -497,7 +552,7 @@ export function App() {
 
         <div className="board-stage">
           {session.mode !== "setup" && (
-            <ArmyStrip owner={Player.Blue} counts={recall.remaining[Player.Blue]} scheme={scheme} />
+            <ArmyStrip owner={opponent} counts={recall.remaining[opponent]} scheme={scheme} />
           )}
           <BoardView
             board={session.state.board}
@@ -514,7 +569,11 @@ export function App() {
             onNoteTarget={toggles.notes ? setNotePieceId : undefined}
           />
           {session.mode !== "setup" && (
-            <ArmyStrip owner={Player.Red} counts={recall.remaining[Player.Red]} scheme={scheme} />
+            <ArmyStrip
+              owner={session.human}
+              counts={recall.remaining[session.human]}
+              scheme={scheme}
+            />
           )}
         </div>
 
