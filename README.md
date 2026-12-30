@@ -1,21 +1,50 @@
-# Stratego
+<p align="center">
+  <img src="docs/art/logo-preview.png" alt="Stratego" width="420" />
+</p>
 
-Browser Stratego (classic rules). Client-side play with a WASM-later-ready rules engine.
+<p align="center">
+  Classic Stratego in the browser — a fast, fully client-side tabletop duel against a heuristic AI.
+</p>
 
-Inspired by [play.stratego.com](https://play.stratego.com). This project aims to provide a UI/UX-equivalent but with a few improvements
-- More performant, instant load-times and smoother interactions
-- WASM backed, doesn't need server
-- A few variants to make Stratego more interesting:
-    - Revealed: Revealed pieces are permanently visible
-    - Tracking: Moves of pieces are tracked and can be visible
-    - Notepad: Allows players to take notes during the gam
+> [!NOTE]
+> This project is a demo, not a full or polished reproduction of Stratego. Expect rough edges and missing features.
+
+Inspired by [play.stratego.com](https://play.stratego.com), but rebuilt with a few improvements:
+
+- Instant load times and smooth, responsive interactions
+- Fully client-side, with a pure TypeScript rules engine ready for a WASM swap
+- Optional recall aids on top of classic fog-of-war rules:
+  - **Permanent reveals** keep combat-revealed ranks visible
+  - **Movement history** traces where pieces have been and lets you step through moves
+  - **Mark moved** leaves footprints on pieces after their first move
+  - **Notes** attach private reminders to pieces or the whole game
+
+## Screenshots
+
+| Choose your army | Deploy your formation |
+| :---: | :---: |
+| ![Side picker with Red and Blue armies](docs/screenshots/picker.webp) | ![Setup screen with formation presets](docs/screenshots/setup.webp) |
+| **Command the battlefield** | **Review, track, and annotate** |
+| ![Gameplay with a selected scout and highlighted legal moves](docs/screenshots/game.webp) | ![Movement trail, moved marks, and private notes in play](docs/screenshots/recall.webp) |
+
+## Features
+
+- Complete classic rules: setup zone, lakes, two-square rule, combat resolution, and flag capture
+- Heuristic AI for both initial army setup and turn-by-turn play
+- Three selectable tabletop backgrounds: **Midnight Atlas**, **Living Landscape**, and **Modern War Room**
+- Formation editor with **Balanced**, **Aggressive**, and **Defensive** presets, plus save, restore, and auto-place
+- Live army roster showing remaining pieces and captured ranks
+- Switchable rank labels: `10 = Marshal` or `1 = Marshal`
+- On-board combat reveals, last-move ink marks, and optional sound effects
+- Responsive layout for desktop and mobile
 
 ## Packages
 
-| Path                  | Role                                        |
-| --------------------- | ------------------------------------------- |
-| [`engine/`](./engine) | Classic rules engine + unit tests           |
-| [`ui/`](./ui)         | Board + setup UI, polish, heuristic solo AI |
+| Path                      | Role                                                   |
+| ------------------------- | ------------------------------------------------------ |
+| [`engine/`](./engine)     | Classic rules engine + unit tests                      |
+| [`ui/`](./ui)             | Board + setup UI, AI, artwork, recall tools, and tests |
+| [`docs/art/`](./docs/art) | Art direction, logo assets, and reference studies      |
 
 ## Quick start
 
