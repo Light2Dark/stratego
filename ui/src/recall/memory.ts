@@ -1,12 +1,4 @@
-import {
-  forEachPiece,
-  type Board,
-  type Coord,
-  type MoveEvent,
-  type Piece,
-  type Player as PlayerId,
-  type Rank,
-} from "@stratego/engine";
+import { forEachPiece, type Board, type Coord, type MoveEvent, type Rank } from "@stratego/engine";
 import {
   emptyRecallMemory,
   type PiecePath,
@@ -52,6 +44,10 @@ export function applyMoveToRecall(memory: RecallMemory, event: MoveEvent): Recal
 
   return {
     ...memory,
+    lastMoves: {
+      ...memory.lastMoves,
+      [event.mover.owner]: { from: event.from, to: event.to, combat: event.combat !== null },
+    },
     paths,
     movedIds,
     revealedRanks,
@@ -83,22 +79,6 @@ function freezeRemoved(paths: Record<string, PiecePath>, event: MoveEvent): void
       remove(combat.defender.id);
       break;
   }
-}
-
-/**
- * Own pieces always when the history toggle is on.
- * Opponent paths only when permanent-reveal display is on and that piece is known.
- */
-export function canShowMovementHistory(
-  toggles: RecallToggles,
-  piece: Piece,
-  human: PlayerId,
-  memory: RecallMemory,
-): boolean {
-  if (!toggles.movementHistory) return false;
-  if (piece.owner === human) return true;
-  if (!toggles.permanentReveals) return false;
-  return Object.prototype.hasOwnProperty.call(memory.revealedRanks, piece.id);
 }
 
 export function pathForPiece(memory: RecallMemory, pieceId: string): readonly Coord[] {

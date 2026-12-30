@@ -1,45 +1,248 @@
+.battlefield {
+  width: var(--board-max);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.field-header,
+.battlefield h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.field-header h1 {
+  font-size: clamp(1.3rem, 5vw, 1.65rem);
+}
+
+.field-status,
+.formation-tools,
+.army {
+  padding: 0.7rem 0.85rem;
+}
+
+.battlefield h2,
+.field-settings summary {
+  font: 600 0.95rem var(--font-ui);
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.battlefield small {
+  font: 600 0.94rem var(--font-ui);
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+.field-status p {
+  color: var(--ink);
+  margin-top: 0.2rem;
+  line-height: 1.25;
+}
+
+.formation-tools progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  margin: 0.6rem 0 0.8rem;
+  accent-color: var(--brass);
+}
+
+.formation-actions,
+.deploy-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.formation-actions button {
+  padding: 0.45rem 0.1rem;
+  font-size: 0.8rem;
+}
+
+.deploy-actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+.field-settings {
+  width: min(100%, 32rem);
+  color: var(--ink);
+}
+
+.field-settings summary {
+  cursor: pointer;
+  padding: 0.6rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.field-settings input {
+  accent-color: var(--brass);
+}
+
+.army-report {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.army.blue {
+  --army-color: #85bbff;
+}
+.army.red {
+  --army-color: #ff9285;
+}
+
+.commander {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.3rem;
+}
+
+.commander img {
+  width: clamp(2.5rem, 5vw, 4.5rem);
+  border-radius: 50%;
+  outline: 3px solid var(--army-color);
+  outline-offset: 3px;
+}
+
+.commander h2 {
+  display: grid;
+  gap: 0;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.commander h2 span {
+  color: var(--army-color);
+  font: 700 0.8rem var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.commander strong {
+  font-size: 1.35rem;
+}
+.commander small {
+  text-transform: none;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.army[aria-current="true"] {
+  box-shadow: 0 0 0 1px var(--army-color);
+}
+
+.losses,
+.losses > span {
+  display: flex;
+  align-items: center;
+}
+
+.losses {
+  margin-top: 0.5rem;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  color: var(--ink-muted);
+}
+
+.losses > span {
+  gap: 0.2rem;
+  color: var(--ink);
+}
+
+@media (max-width: 959px) {
+  .formation-tools,
+  .army-report,
+  .deploy-actions,
+  .tray-surface,
+  .notes-surface,
+  .field-settings {
+    order: 1;
+  }
+  .battlefield .tray-surface {
+    order: 2;
+  }
+  .battlefield .field-settings,
+  .battlefield .deploy-actions,
+  .battlefield .notes-surface {
+    order: 3;
+  }
+  .field-status {
+    padding-block: 0.4rem;
+  }
+  .army-report {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .army {
+    padding: 0.45rem;
+  }
+  .commander {
+    gap: 0.75rem;
+  }
+  .commander strong {
+    font-size: 1rem;
+  }
+  .commander h2 span,
+  .commander small {
+    font-size: 0.72rem;
+  }
+  .commander img {
+    width: 2rem;
+    outline-width: 2px;
+  }
+
+  .field-header h1 {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .battlefield {
+    --map-size: min(max(94dvh, 480px), 820px, calc(100vw - 24rem));
+    display: grid;
+    width: auto;
+    grid-template-columns: var(--map-size) 20rem;
+    align-items: start;
+    margin-block: auto;
+    column-gap: 1.5rem;
+  }
+
+  .battlefield > * {
+    grid-column: 2;
+  }
+
+  .battlefield .board-stage {
+    grid-column: 1;
+    grid-row: 1 / span 9;
+    align-self: center;
+    position: sticky;
+    top: 1rem;
+  }
+}
+
 .board-stage {
   position: relative;
-  width: var(--board-max);
+  width: 100%;
   max-width: 100%;
   margin: 0 auto;
 }
 
 .board-shell {
-  width: var(--board-max);
+  width: 100%;
   aspect-ratio: 1;
   position: relative;
-  border-radius: 0.35rem;
-  padding: 0.55rem;
-  background:
-    linear-gradient(145deg, rgba(210, 190, 150, 0.12), transparent 40%),
-    repeating-linear-gradient(
-      92deg,
-      transparent,
-      transparent 3px,
-      var(--wood-grain) 3px,
-      var(--wood-grain) 4px
-    ),
-    linear-gradient(160deg, var(--wood-light), var(--wood-mid) 45%, var(--wood-dark));
+  border-radius: 0.8rem;
+  padding: clamp(4px, 0.6vw, 7px);
+  background: #172132;
   box-shadow:
-    0 16px 36px var(--shadow),
-    0 2px 0 rgba(255, 255, 255, 0.08) inset,
-    0 -2px 0 rgba(0, 0, 0, 0.35) inset,
-    inset 0 0 0 1px rgba(196, 163, 90, 0.28);
+    0 30px 65px #0008,
+    0 4px 9px #0006,
+    0 0 0 1px #fce1a991;
   animation: board-rise 0.55s ease-out both;
-}
-
-.board-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0.28rem;
-  border-radius: 0.2rem;
-  pointer-events: none;
-  border: 2px solid color-mix(in srgb, var(--metal) 70%, var(--metal-dark));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 0 0 1px rgba(0, 0, 0, 0.35);
-  z-index: 1;
 }
 
 .board {
@@ -49,12 +252,8 @@
   grid-template-columns: repeat(10, 1fr);
   grid-template-rows: repeat(10, 1fr);
   gap: 0;
-  background:
-    radial-gradient(ellipse 80% 60% at 20% 15%, rgba(255, 255, 255, 0.18), transparent 50%),
-    radial-gradient(ellipse 50% 40% at 85% 80%, var(--parchment-stain), transparent 55%),
-    radial-gradient(ellipse 40% 30% at 40% 70%, rgba(100, 70, 30, 0.06), transparent 50%),
-    linear-gradient(165deg, var(--parchment-light), var(--parchment) 40%, var(--parchment-dark));
-  border-radius: 0.12rem;
+  background: var(--parchment) url("../art/atlas/paper.webp") center / cover;
+  border-radius: 0.42rem;
   overflow: hidden;
   position: relative;
   touch-action: manipulation;
@@ -72,48 +271,23 @@
   box-shadow: inset 0 0 0 0.5px var(--grid-line);
 }
 
-.cell.dark {
-  background: rgba(90, 60, 30, 0.06);
-}
-
-.cell.light {
-  background: rgba(255, 250, 230, 0.08);
-}
-
 .cell.lake {
-  background: transparent;
-  box-shadow: inset 0 0 0 0.5px var(--grid-line);
+  background: url("../art/atlas/lake.webp") left top / 200% 200% no-repeat;
+  box-shadow: none;
 }
 
-/* Light overdraw so adjacent lake cells read as one painted pool. */
-.cell.lake::before {
-  content: "";
-  position: absolute;
-  inset: -2%;
-  border-radius: 22%;
-  background:
-    radial-gradient(ellipse 70% 55% at 35% 30%, var(--lake-shine), transparent 55%),
-    radial-gradient(ellipse 60% 70% at 70% 75%, rgba(20, 50, 70, 0.35), transparent 50%),
-    linear-gradient(155deg, var(--lake), var(--lake-deep));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--lake-edge) 40%, transparent),
-    inset 0 2px 6px rgba(255, 255, 255, 0.18),
-    inset 0 -3px 8px rgba(10, 30, 40, 0.3);
-  pointer-events: none;
-  z-index: 0;
+.cell:focus-visible {
+  outline: 3px solid #123c64;
+  outline-offset: -3px;
+  z-index: 4;
 }
 
-.cell.lake::after {
-  content: "";
-  position: absolute;
-  inset: 20% 16% auto auto;
-  width: 28%;
-  height: 16%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  filter: blur(1.2px);
-  pointer-events: none;
-  z-index: 0;
+.cell.lake-east {
+  background-position-x: right;
+}
+
+.cell.lake-south {
+  background-position-y: bottom;
 }
 
 .cell.setup-zone::after {
@@ -130,7 +304,7 @@
   width: 28%;
   height: 28%;
   border-radius: 50%;
-  background: rgba(40, 28, 12, 0.55);
+  background: #193756;
   box-shadow:
     0 0 0 2px rgba(240, 216, 144, 0.85),
     inset 0 1px 2px rgba(255, 255, 255, 0.25);
@@ -158,16 +332,33 @@
 
 .cell.selected {
   box-shadow:
-    inset 0 0 0 2px var(--brass),
-    inset 0 0 12px rgba(212, 176, 106, 0.25);
+    inset 0 0 0 3px #955306,
+    inset 0 0 16px #ffbd17;
   z-index: 2;
 }
 
+.board .piece {
+  transition:
+    opacity 100ms ease-out,
+    filter 100ms ease-out;
+}
+
+.show-history .cell:not(.inspecting) .piece {
+  opacity: 0.66;
+  filter: saturate(0.38);
+}
+
 .cell.inspecting {
+  z-index: 8;
+  background: #ffde7955;
+}
+
+.cell.inspecting .piece {
+  scale: 0.86;
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--brass) 70%, #fff),
-    inset 0 0 10px rgba(255, 240, 180, 0.2);
-  z-index: 2;
+    0 0 0 2px #ffe59c,
+    0 0 0 4px #47301c,
+    0 3px 10px #27160788;
 }
 
 .movement-trail {
@@ -176,48 +367,198 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
-  overflow: visible;
-}
-
-.movement-trail-line {
-  stroke: #6b4420;
-  stroke-width: 0.85;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1.4 0.85;
-  opacity: 0.9;
-  filter: drop-shadow(0 0 0.35px rgba(255, 255, 255, 0.35));
-  animation: trail-in 0.22s ease-out both;
-}
-
-.movement-trail-dot {
-  fill: #8a5a28;
-  stroke: rgba(255, 250, 230, 0.55);
-  stroke-width: 0.25;
-  opacity: 0.95;
-  animation: trail-in 0.22s ease-out both;
-}
-
-.movement-trail-tip {
+  z-index: 7;
   fill: none;
-  stroke: #5a3218;
-  stroke-width: 0.55;
-  opacity: 0.98;
-  animation: trail-pulse 1.1s ease-in-out infinite;
+  color: #132f41;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px #321e0e66);
+  animation: trail-in 120ms ease-out;
 }
 
-.combat-flash {
-  pointer-events: none;
+.cell.unmoved::after {
+  content: "Unmoved";
+  position: absolute;
+  bottom: 0;
+  background: #132f41;
+  color: #fff1c2;
+  padding: 0 0.2em;
+  font-size: clamp(0.6rem, 2vw, 0.85rem);
+  z-index: 10;
+}
+
+.board-stage:has(.inspection-tools) {
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 960px) {
+  .battlefield:has(.inspection-tools) {
+    --map-size: min(max(94dvh - 2.5rem, 480px), 820px, calc(100vw - 24rem));
+  }
+}
+
+.inspection-tools {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--brass-bright);
+  background: #24170ff5;
+  border-radius: 0.45rem;
+  z-index: 12;
+}
+
+.inspection-tools:has(button:not(.touch-inspect)) {
+  box-shadow:
+    0 0 0 1px var(--brass),
+    0 3px 8px #0005;
+}
+
+.inspection-tools button {
+  cursor: pointer;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  font-weight: bold;
+  padding: 0 0.4rem;
+}
+
+.inspection-tools button:disabled {
+  opacity: 0.4;
+}
+.inspection-tools button:hover,
+.inspection-tools button[aria-pressed="true"] {
+  background: #ffffff20;
+}
+.touch-inspect {
+  display: none;
+}
+@media (any-pointer: coarse) {
+  .touch-inspect {
+    display: block;
+  }
+}
+
+.move-mark {
   position: absolute;
   inset: 0;
-  border-radius: 0.12rem;
-  background: radial-gradient(
-    circle at var(--cx, 50%) var(--cy, 50%),
-    rgba(255, 220, 140, 0.75) 0%,
-    rgba(224, 96, 64, 0.35) 28%,
-    transparent 48%
-  );
-  animation: flash-out 0.5s ease-out forwards;
-  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  mix-blend-mode: multiply;
+}
+
+.move-mark.red {
+  color: #a63829;
+}
+.move-mark.blue {
+  color: #275689;
+}
+
+.ink-dot,
+.crossed-swords {
+  fill: currentColor;
+  stroke-width: 2.5;
+}
+
+.ink-detail {
+  stroke-width: 1.5;
+}
+
+.ink-stroke {
+  stroke-dasharray: 1;
+  animation: draw-mark 240ms ease-out;
+}
+
+.board-stage:has(.dueling) .inspection-tools {
+  visibility: hidden;
+}
+
+.board.dueling .cell:not(.fighter) .piece {
+  opacity: 0.7;
+}
+
+.cell.fighter {
+  z-index: 10;
+  pointer-events: none;
+  transform: scale(1.35);
+  animation: lift-counter 220ms ease-out;
+}
+
+.fighter .piece {
+  box-shadow:
+    0 0 0 2px #ffe8a1,
+    0 5px 10px #22140599;
+}
+
+.fighter.defeated .piece {
+  animation: lose-counter 420ms 920ms ease-out forwards;
+}
+
+@media (min-width: 1120px) {
+  .battlefield[data-mode="playing"] {
+    --rail: clamp(14rem, 17vw, 17rem);
+    --map-size: min(91dvh, 920px, calc(100vw - 2 * var(--rail) - 7rem));
+    grid-template-columns: var(--rail) var(--map-size) var(--rail);
+    grid-template-rows: auto 1fr auto auto;
+    column-gap: clamp(1.5rem, 2.5vw, 3rem);
+    width: auto;
+  }
+
+  .battlefield[data-mode="playing"]:has(.inspection-tools) {
+    --map-size: min(91dvh - 2.5rem, 920px, calc(100vw - 2 * var(--rail) - 7rem));
+  }
+
+  .battlefield[data-mode="playing"] {
+    .board-stage {
+      grid-area: 1 / 2 / -1 / 3;
+    }
+    .field-header {
+      grid-area: 1 / 1;
+      flex-direction: column;
+      align-items: start;
+      gap: 1rem;
+    }
+    .army-report {
+      display: contents;
+    }
+    .army.blue {
+      grid-area: 1 / 3;
+    }
+    .army.red {
+      grid-area: 4 / 1;
+    }
+    .notes-surface {
+      grid-area: 2 / 3;
+    }
+    .field-settings {
+      grid-area: 3 / 3 / 5 / 4;
+      align-self: end;
+    }
+    .field-status {
+      grid-area: 3 / 1;
+      align-self: end;
+    }
+    .field-status h2 {
+      color: #ffedbf;
+      font-size: 1.15rem;
+      text-transform: none;
+    }
+    .field-status small {
+      display: none;
+    }
+    .field-status p {
+      font-size: 0.93rem;
+    }
+    .commander img {
+      width: clamp(3rem, 4.5vw, 4.5rem);
+    }
+  }
 }

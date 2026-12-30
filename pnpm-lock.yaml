@@ -36,6 +36,12 @@ importers:
 
   ui:
     dependencies:
+      '@fontsource/forum':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/ibm-plex-sans-condensed':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@stratego/engine':
         specifier: workspace:*
         version: link:../engine
@@ -348,6 +354,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/forum@6.0.1':
+    resolution: {integrity: sha512-5Ocalhc2OZfRSBcV8v4ufKzRwGAjrHzhMImG5+iwATVEzjhoQ2giuB8LGH6NVZU/GsQ5D1600HbI8a4hk5nH8g==}
+
+  '@fontsource/ibm-plex-sans-condensed@6.0.2':
+    resolution: {integrity: sha512-tL9wLMQZsk8Y8HZC8YYSd8uxjZH6N2puZCZYgJxhWTiFUY44s4CWPNrIYD0vF6i98PiUIaBcjpFIQN8fCQzelg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1850,6 +1862,10 @@ snapshots:
     optional: true
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource/forum@6.0.1': {}
+
+  '@fontsource/ibm-plex-sans-condensed@6.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

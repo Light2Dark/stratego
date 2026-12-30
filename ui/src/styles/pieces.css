@@ -1,122 +1,75 @@
 .piece {
-  --piece-rim: var(--metal-light);
-  /* Width-driven square discs (aspect-ratio); no max-height so cells can't ovalize. */
-  width: min(84%, 3.4rem);
-  height: auto;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
   position: relative;
-  z-index: 3;
   isolation: isolate;
+  container-type: inline-size;
+  width: 89%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 25% 10%, #ffffff52, transparent 29%),
+    linear-gradient(135deg, var(--lacquer), var(--edge));
   box-shadow:
-    0 3px 6px rgba(0, 0, 0, 0.45),
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 -2px 4px rgba(0, 0, 0, 0.35) inset;
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.18s ease;
-  font-family: var(--font-ui);
-  font-weight: 700;
-  line-height: 1;
-  overflow: visible;
+    inset 0 0 0 1px #e4bd72,
+    inset 0 -2px 4px #150d0c99,
+    0 0 0 1px #593713,
+    0 3px 4px #30150688;
+  z-index: 3;
 }
 
-.piece::before {
+.piece.blue {
+  --lacquer: #164fae;
+  --edge: #071b43;
+}
+
+.piece.red {
+  --lacquer: #b51e2b;
+  --edge: #510d16;
+}
+
+.piece.red::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2.5px solid var(--piece-rim);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.25),
-    0 0 0 1px rgba(0, 0, 0, 0.2);
-  pointer-events: none;
-  z-index: 2;
+  bottom: 1%;
+  left: 43%;
+  width: 14%;
+  height: 9%;
+  border-inline: max(1px, 3cqw) solid #ffdc8a;
 }
 
 .piece-face {
   position: absolute;
   inset: 10%;
   border-radius: 50%;
-  display: grid;
-  place-items: center;
   overflow: hidden;
-  z-index: 1;
-  background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.22), transparent 42%),
-    radial-gradient(circle at 70% 80%, rgba(0, 0, 0, 0.2), transparent 50%);
+  box-shadow: 0 0 0 1px #daa956;
+  background: var(--parchment);
 }
 
-.emblem {
-  width: 78%;
-  height: 78%;
-  color: rgba(255, 245, 220, 0.92);
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+.piece-face img {
+  width: 100%;
+  height: 100%;
 }
 
-.hidden-emblem {
-  width: 62%;
-  height: 62%;
-  opacity: 0.85;
-}
-
-.piece.red {
-  --piece-rim: var(--red-rim);
-  background:
-    radial-gradient(circle at 30% 25%, #d45454, transparent 45%),
-    linear-gradient(160deg, var(--red-mid), var(--red-piece) 48%, var(--red-edge));
-  color: #ffe8e0;
-}
-
-.piece.blue {
-  --piece-rim: var(--blue-rim);
-  background:
-    radial-gradient(circle at 30% 25%, #5a88d0, transparent 45%),
-    linear-gradient(160deg, var(--blue-mid), var(--blue-piece) 48%, var(--blue-edge));
-  color: #e4ecff;
-}
-
-.piece.hidden-face.red {
-  background:
-    radial-gradient(circle at 30% 25%, #c04040, transparent 50%),
-    linear-gradient(155deg, #8a2020, var(--red-piece) 55%, var(--red-edge));
-}
-
-.piece.hidden-face.blue {
-  background:
-    radial-gradient(circle at 30% 25%, #3a5a98, transparent 50%),
-    linear-gradient(155deg, #1a3060, var(--blue-piece) 55%, var(--blue-edge));
-}
-
-.piece.hidden-face .hidden-emblem {
-  color: rgba(255, 220, 160, 0.55);
+.hidden-face .piece-face {
+  background: url("../art/atlas/compass.svg") center / contain no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 1px #160a05aa);
 }
 
 .rank-badge {
   position: absolute;
-  top: -2%;
-  left: -2%;
-  z-index: 4;
-  width: 42%;
-  height: 42%;
-  min-width: 0.85rem;
-  min-height: 0.85rem;
-  padding: 0;
+  top: -4%;
+  left: -4%;
+  width: max(41%, 14px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
-  font-size: clamp(0.55rem, 2.6vw, 0.82rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--ink-dark);
-  background: linear-gradient(160deg, #f8ecd0, #d4b878 55%, #b89248);
-  border-radius: 0.2rem 0.2rem 0.45rem 0.45rem / 0.2rem 0.2rem 0.55rem 0.55rem;
-  border: 1px solid rgba(90, 60, 20, 0.45);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  border: 1px solid #ffda8a;
+  border-radius: 50%;
+  background: var(--edge);
+  color: #fff6dc;
+  font: 600 max(10px, 28cqw)/1 var(--font-ui);
+  box-shadow: 0 1px 2px #1b0f0b99;
 }
 
 .piece.moved .moved-mark {
@@ -167,39 +120,12 @@
   flex-shrink: 0;
 }
 
-.piece.size-tray .rank-badge {
-  font-size: 0.58rem;
-}
-
 .piece.size-banner {
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 3.5rem;
   flex-shrink: 0;
-}
-
-.piece.size-banner .rank-badge {
-  font-size: 0.65rem;
-}
-
-@media (max-width: 420px) {
-  .piece.size-board .rank-badge,
-  .piece:not(.size-tray):not(.size-banner) .rank-badge {
-    width: 36%;
-    height: 36%;
-    min-width: 0.7rem;
-    min-height: 0.7rem;
-    font-size: clamp(0.45rem, 2.8vw, 0.62rem);
-    top: 0;
-    left: 0;
-  }
 }
 
 .piece.moving {
   animation: piece-slide 0.34s cubic-bezier(0.22, 1.15, 0.36, 1);
   z-index: 6;
-}
-
-.piece.hit {
-  animation: piece-hit 0.48s cubic-bezier(0.2, 0.9, 0.3, 1);
-  z-index: 7;
 }

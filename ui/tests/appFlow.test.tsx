@@ -13,6 +13,20 @@ function renderApp() {
 }
 
 describe("App flow", () => {
+  it("defaults to Midnight Atlas and restores the chosen background across sessions", async () => {
+    const user = userEvent.setup();
+    const first = renderApp();
+    await user.click(screen.getByText("Game settings"));
+    const background = screen.getByLabelText("Background");
+    expect(background).toHaveDisplayValue("Midnight Atlas");
+    await user.selectOptions(background, "Living Landscape");
+    first.unmount();
+    renderApp();
+    await user.click(screen.getByText("Game settings"));
+    expect(screen.getByLabelText("Background")).toHaveDisplayValue("Living Landscape");
+    localStorage.removeItem("stratego.scene");
+  });
+
   it("picks a side, auto-places an army, and starts a playable board", async () => {
     const user = userEvent.setup();
     renderApp();
@@ -45,6 +59,7 @@ describe("App flow", () => {
     await user.click(screen.getByRole("button", { name: "Play as Red, bottom ranks" }));
 
     expect(screen.queryByRole("group", { name: "Private notes" })).not.toBeInTheDocument();
+    await user.click(screen.getByText("Game settings"));
     await user.click(screen.getByRole("checkbox", { name: "Notes" }));
 
     const notes = screen.getByRole("group", { name: "Private notes" });

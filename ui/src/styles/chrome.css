@@ -1,124 +1,90 @@
-@layer components {
-  .toolbar-surface {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 45%),
-      linear-gradient(165deg, #3a2a1c, #22160e);
-    border: 1px solid color-mix(in srgb, var(--metal) 40%, transparent);
-    box-shadow:
-      0 4px 12px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+}
 
-  .side-btn-surface {
-    border: 2px solid color-mix(in srgb, var(--metal) 55%, var(--metal-dark));
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 40%),
-      linear-gradient(165deg, #3a2a1a, #24180e);
-    box-shadow:
-      0 8px 18px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#04102216, #040d1d44);
+}
+
+@media (orientation: portrait) {
+  .scene[data-scene="midnight"] {
+    background-position: 90% center;
+  }
+  .scene[data-scene="war-room"] {
+    background-position: 15% center;
+  }
+}
+
+.side-picker,
+.field-settings,
+.field-status,
+.formation-tools,
+.army,
+.tray-surface,
+.banner-surface,
+.notes-surface {
+  background: var(--surface);
+  border: 1px solid var(--surface-edge);
+  border-radius: 1rem;
+  box-shadow: 0 9px 35px #04112222;
+  backdrop-filter: blur(16px);
+}
+
+.side-picker {
+  margin-top: clamp(1rem, 15dvh, 10rem);
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.settings-surface select {
+  color: white;
+  background: #192c43;
+  padding: 0.35rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--surface-edge);
+}
+
+@layer components {
+  .side-btn-surface,
+  .btn-surface {
+    border: 1px solid var(--surface-edge);
+    background: #162b43f0;
     transition:
-      transform 0.15s ease,
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
+      background 150ms ease,
+      transform 150ms ease;
   }
 
   .side-btn-surface:hover,
-  .side-btn-surface:focus-visible {
-    transform: translateY(-3px);
-    border-color: var(--brass);
-    box-shadow:
-      0 12px 22px rgba(0, 0, 0, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-
-  .side-btn-surface:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-
-  .swatch-red {
-    border-color: var(--red-rim);
-    background:
-      radial-gradient(circle at 30% 28%, #e07070, transparent 50%),
-      linear-gradient(145deg, #c43a3a, var(--red-piece));
-  }
-
-  .swatch-blue {
-    border-color: var(--blue-rim);
-    background:
-      radial-gradient(circle at 30% 28%, #6a98d8, transparent 50%),
-      linear-gradient(145deg, #3a6ab8, var(--blue-piece));
-  }
-
-  .btn-surface {
-    border: 1px solid color-mix(in srgb, var(--metal-light) 45%, transparent);
-    background: linear-gradient(180deg, #6a5640, #3e2e1e);
-    box-shadow:
-      0 2px 4px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    transition:
-      background 0.15s ease,
-      transform 0.12s ease;
-  }
-
-  .btn-surface:hover:not(:disabled),
-  .btn-surface:focus-visible:not(:disabled) {
-    background: linear-gradient(180deg, #7a6448, #4a3824);
+  .btn-surface:hover:not(:disabled) {
+    background: #254360;
     transform: translateY(-1px);
   }
 
-  .btn-surface:focus-visible:not(:disabled) {
+  .side-btn-surface:focus-visible,
+  .btn-surface:focus-visible {
     outline: 2px solid var(--brass);
     outline-offset: 2px;
   }
 
-  .btn-primary-surface {
-    background: linear-gradient(180deg, #f0cc62, var(--gold-btn) 40%, var(--gold-btn-dark));
-    border-color: #f5dfa0;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  .btn-primary-surface,
+  .btn-primary-surface:hover:not(:disabled) {
+    background: #fff0cc;
+    color: #142334;
   }
 
-  .btn-primary-surface:hover:not(:disabled),
-  .btn-primary-surface:focus-visible:not(:disabled) {
-    background: linear-gradient(180deg, #f8d870, #e8c050 40%, #b88828);
+  .btn-primary-surface:disabled {
+    background: #35475c;
+    color: #c7d4e1;
   }
+}
 
-  .tray-surface {
-    background:
-      repeating-linear-gradient(
-        90deg,
-        transparent,
-        transparent 3px,
-        var(--wood-grain) 3px,
-        var(--wood-grain) 4px
-      ),
-      linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
-    border: 1px solid color-mix(in srgb, var(--metal) 35%, transparent);
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
-  }
-
-  .combat-reveal-surface {
-    background: linear-gradient(180deg, rgba(55, 38, 22, 0.97), rgba(22, 16, 10, 0.97));
-    border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--brass));
-    box-shadow:
-      0 12px 30px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  .banner-surface {
-    background: linear-gradient(180deg, rgba(55, 38, 22, 0.9), rgba(22, 16, 10, 0.92));
-    border: 1px solid color-mix(in srgb, var(--brass) 40%, transparent);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  }
-
-  .settings-surface {
-    background: rgba(20, 12, 8, 0.45);
-    border: 1px solid rgba(154, 163, 173, 0.2);
-  }
-
-  .notes-surface {
-    border: 1px solid rgba(196, 163, 90, 0.32);
-    background: linear-gradient(180deg, rgba(55, 38, 22, 0.75), rgba(20, 14, 8, 0.8));
-  }
+.settings-surface label {
+  flex-wrap: wrap;
+  justify-content: center;
 }

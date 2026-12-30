@@ -1,8 +1,11 @@
+import { scenes, type Scene } from "../art/scenes.js";
 import { isMuted, setMuted } from "../audio/sfx.js";
 import type { LabelScheme } from "../ranks.js";
 import type { RecallToggles } from "../recall/index.js";
 
 type Props = {
+  scene: Scene;
+  onScene: (scene: Scene) => void;
   scheme: LabelScheme;
   onScheme: (scheme: LabelScheme) => void;
   muted: boolean;
@@ -19,7 +22,8 @@ const recallOptions: ReadonlyArray<{
   {
     key: "movementHistory",
     label: "Movement history",
-    title: "Hover, focus, or long-press a piece to see its path this game",
+    title:
+      "Hold Shift over a piece to preview. Right-click or long-press to pin. Escape dismisses.",
   },
   {
     key: "markMoved",
@@ -40,13 +44,37 @@ const recallOptions: ReadonlyArray<{
 
 const labelClass = "inline-flex cursor-pointer items-center gap-[0.35rem]";
 
-export function SettingsBar({ scheme, onScheme, muted, onMuted, toggles, onToggles }: Props) {
+export function SettingsBar({
+  scene,
+  onScene,
+  scheme,
+  onScheme,
+  muted,
+  onMuted,
+  toggles,
+  onToggles,
+}: Props) {
   return (
     <div className="settings-surface flex w-full max-w-[560px] flex-wrap items-center justify-center gap-x-3 gap-y-[0.55rem] rounded-[0.4rem] px-[0.65rem] py-[0.55rem] text-[0.92rem] tracking-[0.03em] text-ink-muted">
       <label className={labelClass}>
+        Background
+        <select
+          value={scene.id}
+          onChange={(event) => {
+            const next = scenes.find((option) => option.id === event.target.value);
+            if (next) onScene(next);
+          }}
+        >
+          {scenes.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={labelClass}>
         Labels
         <select
-          className="rounded-[0.3rem] border border-[rgba(154,163,173,0.35)] bg-[#2a1c12] px-[0.35rem] py-[0.2rem] text-ink"
           value={scheme}
           onChange={(e) => {
             onScheme(e.target.value === "alternate" ? "alternate" : "default");

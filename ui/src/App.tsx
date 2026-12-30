@@ -3,23 +3,26 @@ import {
   coordsEqual,
   getPieceAt,
   type Coord,
+  type CombatOutcome,
   type Player as PlayerId,
   type Rank,
 } from "@stratego/engine";
 import { AnimatePresence } from "motion/react";
 import { div as MotionDiv } from "motion/react-m";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { preferredScene, rememberScene } from "./art/scenes.js";
 import { playSfx } from "./audio/sfx.js";
 import { BoardView } from "./components/BoardView.js";
+import { ArmyReport } from "./components/ArmyReport.js";
+import { FormationTools } from "./components/FormationTools.js";
+import { rearrange } from "./game/formations.js";
 import { Brand } from "./components/Brand.js";
 import { Button } from "./components/Button.js";
-import { CombatRevealBanner, type CombatRevealData } from "./components/CombatReveal.js";
 import { NotesPanel } from "./components/NotesPanel.js";
 import { SettingsBar } from "./components/SettingsBar.js";
 import { SetupTray } from "./components/SetupTray.js";
 import { SidePicker } from "./components/SidePicker.js";
 import {
-  Player,
   applyAiTurn,
   autoFillHuman,
   beginMatch,
@@ -58,13 +61,12 @@ export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [selectedRank, setSelectedRank] = useState<Rank | null>(null);
   const [selected, setSelected] = useState<Coord | null>(null);
+  const [scene, setScene] = useState(preferredScene);
   const [scheme, setScheme] = useState<LabelScheme>("default");
   const [muted, setMutedState] = useState(false);
   const [toggles, setToggles] = useState<RecallToggles>(DEFAULT_RECALL_TOGGLES);
   const [recall, setRecall] = useState<RecallMemory>(() => emptyRecallMemory());
-  /** Brief fog lift only during the combat reveal beat — not permanent recall. */
-  const [flashReveal, setFlashReveal] = useState<ReadonlySet<string>>(() => new Set());
-  const [combatReveal, setCombatReveal] = useState<CombatRevealData | null>(null);
+  const [combatReveal, setCombatReveal] = useState<CombatOutcome | null>(null);
   const [notePieceId, setNotePieceId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const aiEpoch = useRef(0);
@@ -89,7 +91,6 @@ export function App() {
     setSession(null);
     setSelected(null);
     setSelectedRank(null);
-    setFlashReveal(new Set());
     setCombatReveal(null);
     setRecall(emptyRecallMemory());
     setNotePieceId(null);
@@ -98,15 +99,9 @@ export function App() {
   }, []);
 
   const openCombatReveal = useCallback((next: Session): boolean => {
-    const combat = next.state.lastMove?.combat;
-    if (!combat) return false;
-    setCombatReveal({
-      attacker: combat.attacker,
-      defender: combat.defender,
-      kind: combat.kind,
-    });
-    setFlashReveal(new Set([combat.attacker.id, combat.defender.id]));
-    setMessage(combatMessage(combat.kind));
+    const move = next.state.lastMove;
+    if (!move?.combat) return false;
+    setCombatReveal(move.combat);
     return true;
   }, []);
 
@@ -114,7 +109,6 @@ export function App() {
     if (!combatReveal) return;
     const timer = window.setTimeout(() => {
       setCombatReveal(null);
-      setFlashReveal(new Set());
       const prev = sessionRef.current;
       if (!prev) return;
       if (prev.mode === "finished" && prev.state.result) {
@@ -198,8 +192,30 @@ export function App() {
       if (combatReveal) return;
 
       if (session.mode === "setup") {
+        if (!canPlaceAt(session, coord)) {
+          setMessage("Place only in your setup zone.");
+          return;
+        }
+        if (selected && !coordsEqual(selected, coord)) {
+          const next = rearrange(session, selected, coord);
+          if (next) {
+            setSession(next);
+            setSelected(null);
+            playSfx("place");
+            setMessage("Formation updated.");
+          }
+          return;
+        }
         const piece = getPieceAt(session.state, coord);
         if (piece && piece.owner === session.human) {
+          if (!selected) {
+            setSelected(coord);
+            setSelectedRank(null);
+            setMessage("Tap another square to move or swap. Tap again to remove.");
+            playSfx("select");
+            return;
+          }
+          setSelected(null);
           const cleared = clearHumanPiece(session, coord);
           if (cleared) {
             playSfx("select");
@@ -214,10 +230,6 @@ export function App() {
         }
         if (!selectedRank) {
           setMessage("Select a piece from the tray first.");
-          return;
-        }
-        if (!canPlaceAt(session, coord)) {
-          setMessage("Place only in your setup zone.");
           return;
         }
         const next = placeHumanPiece(session, coord, selectedRank);
@@ -300,25 +312,46 @@ export function App() {
     const permanentlyKnown = Object.prototype.hasOwnProperty.call(recall.revealedRanks, piece.id);
     const revealed =
       piece.owner === session.human ||
-      flashReveal.has(piece.id) ||
+      combatReveal?.attacker.id === piece.id ||
+      combatReveal?.defender.id === piece.id ||
       (toggles.permanentReveals && permanentlyKnown);
     const side = piece.owner === session.human ? "Your" : "Opponent";
     const who = revealed ? rankName(piece.rank) : "piece";
     return `${side} ${who} · r${coord.row + 1}c${coord.col + 1}`;
-  }, [session, notePieceId, toggles.notes, toggles.permanentReveals, recall, flashReveal]);
+  }, [session, notePieceId, toggles.notes, toggles.permanentReveals, recall, combatReveal]);
 
+  const settings = (
+    <details className="field-settings">
+      <summary>Game settings</summary>
+      <SettingsBar
+        scene={scene}
+        onScene={(next) => {
+          setScene(next);
+          rememberScene(next);
+        }}
+        scheme={scheme}
+        onScheme={setScheme}
+        muted={muted}
+        onMuted={setMutedState}
+        toggles={toggles}
+        onToggles={setToggles}
+      />
+    </details>
+  );
+  const background = (
+    <div
+      aria-hidden="true"
+      className="scene"
+      data-scene={scene.id}
+      style={{ backgroundImage: `url("${scene.image}")` }}
+    />
+  );
   if (phase === "pick" || !session) {
     return (
       <div className={appClass}>
+        {background}
         <SidePicker onPick={onPickSide} />
-        <SettingsBar
-          scheme={scheme}
-          onScheme={setScheme}
-          muted={muted}
-          onMuted={setMutedState}
-          toggles={toggles}
-          onToggles={setToggles}
-        />
+        {settings}
       </div>
     );
   }
@@ -327,84 +360,106 @@ export function App() {
   const turnLabel =
     session.mode === "setup"
       ? "Setup"
-      : session.mode === "finished"
-        ? "Game over"
-        : combatReveal
-          ? "Combat"
+      : combatReveal
+        ? "Combat"
+        : session.mode === "finished"
+          ? "Game over"
           : session.state.turn === session.human
             ? "Your turn"
             : "Opponent turn";
 
   return (
     <div className={appClass}>
-      <Brand />
-      <div className="flex w-full max-w-[560px] flex-col items-stretch gap-3">
-        <div className="toolbar-surface flex flex-wrap items-center justify-between gap-2 rounded-[0.45rem] px-[0.7rem] py-[0.55rem]">
-          <div className="min-w-[10rem] flex-auto text-base font-medium tracking-[0.02em] text-ink max-[420px]:text-[0.92rem]">
-            Playing as{" "}
-            <em className="font-display font-bold tracking-[0.06em] text-brass-bright not-italic">
-              {session.human === Player.Red ? "Red" : "Blue"}
-            </em>
-            {" · "}
+      {background}
+      <div className="battlefield" data-mode={combatReveal ? "playing" : session.mode}>
+        <header className="field-header">
+          <Brand />
+          <Button size="small" onClick={resetToPicker}>
+            {session.mode === "setup" ? "Back" : "New game"}
+          </Button>
+        </header>
+        <div className="field-status" role="status">
+          <h2>
             {turnLabel}
-            {message ? ` — ${message}` : ""}
-          </div>
-          <div className="flex flex-wrap gap-[0.4rem]">
-            {session.mode === "setup" ? (
-              <>
-                <Button
-                  onClick={() => {
-                    const next = autoFillHuman(session);
-                    if (!next) {
-                      setMessage("Could not auto-place.");
-                      return;
-                    }
-                    playSfx("place");
-                    setSession(next);
-                    setSelectedRank(null);
-                    setMessage("Auto-placed remaining pieces.");
-                  }}
-                >
-                  Auto-place
-                </Button>
-                <Button
-                  variant="primary"
-                  disabled={!ready}
-                  onClick={() => {
-                    const next = beginMatch(session);
-                    if (!next) {
-                      setMessage("Finish placing your army first.");
-                      return;
-                    }
-                    playSfx("ui");
-                    setSession(next);
-                    setSelected(null);
-                    setRecall((prev) => seedRecallFromBoard(next.state.board, prev));
-                    lastRecallMove.current = next.state.lastMove;
-                    if (next.mode === "finished" && next.state.result) {
-                      setMessage(
-                        next.state.result.winner === next.human
-                          ? `You win — ${reasonText(next.state.result.reason)}.`
-                          : `Defeat — ${reasonText(next.state.result.reason)}.`,
-                      );
-                    } else if (next.state.turn !== next.human) {
-                      setMessage("Opponent moves first.");
-                    } else {
-                      setMessage("Make a move.");
-                    }
-                  }}
-                >
-                  Start game
-                </Button>
-              </>
-            ) : (
-              <Button onClick={resetToPicker}>New game</Button>
-            )}
-          </div>
+            <small>{session.human} army</small>
+          </h2>
+          <p>{combatReveal ? combatMessage(combatReveal, session.human) : message}</p>
         </div>
+        {session.mode === "setup" && remaining ? (
+          <FormationTools
+            session={session}
+            unplaced={Object.values(remaining).reduce((sum, n) => sum + n, 0)}
+            onMessage={setMessage}
+            onChange={(next) => {
+              setSession(next);
+              setSelected(null);
+              setSelectedRank(null);
+              setNotePieceId(null);
+              setRecall((prev) => ({ ...emptyRecallMemory(), gameNote: prev.gameNote }));
+              setMessage(
+                humanSetupReady(next)
+                  ? "Tap two pieces to swap their positions."
+                  : "Select a piece or choose a formation.",
+              );
+              playSfx("place");
+            }}
+          />
+        ) : (
+          <ArmyReport session={session} scheme={scheme} />
+        )}
+        {session.mode === "setup" ? (
+          <div className="deploy-actions">
+            <Button
+              disabled={ready}
+              onClick={() => {
+                const next = autoFillHuman(session);
+                if (!next) {
+                  setMessage("Could not auto-place.");
+                  return;
+                }
+                playSfx("place");
+                setSession(next);
+                setSelectedRank(null);
+                setSelected(null);
+                setMessage("Tap two pieces to swap their positions.");
+              }}
+            >
+              Auto-place
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!ready}
+              onClick={() => {
+                const next = beginMatch(session);
+                if (!next) {
+                  setMessage("Finish placing your army first.");
+                  return;
+                }
+                playSfx("ui");
+                setSession(next);
+                setSelected(null);
+                setRecall((prev) => seedRecallFromBoard(next.state.board, prev));
+                lastRecallMove.current = next.state.lastMove;
+                if (next.mode === "finished" && next.state.result) {
+                  setMessage(
+                    next.state.result.winner === next.human
+                      ? `You win — ${reasonText(next.state.result.reason)}.`
+                      : `Defeat — ${reasonText(next.state.result.reason)}.`,
+                  );
+                } else if (next.state.turn !== next.human) {
+                  setMessage("Opponent moves first.");
+                } else {
+                  setMessage("Make a move.");
+                }
+              }}
+            >
+              Start game
+            </Button>
+          </div>
+        ) : null}
 
         <AnimatePresence>
-          {session.mode === "finished" && session.state.result ? (
+          {!combatReveal && session.mode === "finished" && session.state.result ? (
             <MotionDiv
               key="result-banner"
               initial={{ opacity: 0, y: -8 }}
@@ -413,7 +468,7 @@ export function App() {
               transition={{ duration: 0.25 }}
               className="banner-surface rounded-[0.5rem] px-4 py-[0.95rem] text-center"
             >
-              <h2 className="m-0 mb-[0.35rem] font-display text-[1.35rem] tracking-[0.1em] text-brass-bright uppercase">
+              <h2 className="m-0 mb-[0.35rem] font-display text-[1.35rem] font-normal tracking-[0.1em] text-brass-bright uppercase">
                 {session.state.result.winner === session.human ? "Victory" : "Defeat"}
               </h2>
               <p className="m-0 mb-3 text-[1.05rem] text-ink-muted">
@@ -427,16 +482,6 @@ export function App() {
         </AnimatePresence>
 
         <div className="board-stage">
-          <AnimatePresence>
-            {combatReveal ? (
-              <CombatRevealBanner
-                key="combat-reveal"
-                reveal={combatReveal}
-                human={session.human}
-                scheme={scheme}
-              />
-            ) : null}
-          </AnimatePresence>
           <BoardView
             board={session.state.board}
             human={session.human}
@@ -445,7 +490,7 @@ export function App() {
             setupHighlight={session.mode === "setup"}
             lastMove={session.state.lastMove}
             scheme={scheme}
-            revealedIds={flashReveal}
+            revealingCombat={combatReveal !== null}
             recall={recall}
             toggles={toggles}
             onCell={onCell}
@@ -472,7 +517,7 @@ export function App() {
           />
         ) : null}
 
-        {session.mode === "setup" && remaining ? (
+        {session.mode === "setup" && remaining && !ready ? (
           <SetupTray
             human={session.human}
             remaining={remaining}
@@ -480,20 +525,14 @@ export function App() {
             scheme={scheme}
             onSelect={(rank) => {
               playSfx("select");
+              setSelected(null);
               setSelectedRank(rank);
               setMessage("Selected — tap a square in your zone.");
             }}
           />
         ) : null}
 
-        <SettingsBar
-          scheme={scheme}
-          onScheme={setScheme}
-          muted={muted}
-          onMuted={setMutedState}
-          toggles={toggles}
-          onToggles={setToggles}
-        />
+        {settings}
       </div>
     </div>
   );
@@ -518,15 +557,19 @@ function reasonText(reason: string): string {
   return reason.replaceAll("_", " ");
 }
 
-function combatMessage(kind: CombatRevealData["kind"]): string {
-  switch (kind) {
+function combatMessage(combat: CombatOutcome, human: PlayerId): string {
+  const describe = (piece: CombatOutcome["attacker"]) =>
+    `${piece.owner === human ? "Your" : "Enemy"} ${rankName(piece.rank)}`;
+  const attacker = describe(combat.attacker);
+  const defender = describe(combat.defender);
+  switch (combat.kind) {
     case "attacker_wins":
-      return "Attacker wins — ranks shown briefly.";
+      return `${attacker} defeats ${defender.toLowerCase()}.`;
     case "defender_wins":
-      return "Defender wins — ranks shown briefly.";
+      return `${defender} stops ${attacker.toLowerCase()}.`;
     case "both_die":
-      return "Equal ranks — both eliminated.";
+      return `Both ${rankName(combat.attacker.rank)} pieces fall.`;
     case "flag_captured":
-      return "Flag captured!";
+      return `${attacker} captures the flag!`;
   }
 }

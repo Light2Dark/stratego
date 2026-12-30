@@ -12,7 +12,6 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 import {
   applyMoveToRecall,
-  canShowMovementHistory,
   emptyRecallMemory,
   knownRank,
   pathForPiece,
@@ -219,22 +218,6 @@ describe("recall memory — movement history", () => {
     expect(memory.paths.a?.frozen).toBe(true);
     expect(memory.paths.b?.frozen).toBe(true);
     expect(pathForPiece(memory, "b")).toEqual([]);
-  });
-
-  it("gates opponent history behind permanent-reveal toggle + known memory", () => {
-    const memory = emptyRecallMemory();
-    const own = createPiece("r1", Player.Red, Rank.Scout);
-    const opp = createPiece("b1", Player.Blue, Rank.Scout);
-    expect(canShowMovementHistory(togglesOn, own, Player.Red, memory)).toBe(true);
-    expect(canShowMovementHistory(togglesOn, opp, Player.Red, memory)).toBe(false);
-    const known = { ...memory, revealedRanks: { b1: Rank.Scout } };
-    expect(canShowMovementHistory(togglesOn, opp, Player.Red, known)).toBe(false);
-    expect(
-      canShowMovementHistory({ ...togglesOn, permanentReveals: true }, opp, Player.Red, known),
-    ).toBe(true);
-    expect(
-      canShowMovementHistory({ ...togglesOn, movementHistory: false }, own, Player.Red, memory),
-    ).toBe(false);
   });
 
   it("keeps revealedRanks when permanent-reveals toggle is off", () => {

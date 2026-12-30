@@ -26,7 +26,7 @@ Runs `vp check` (Oxfmt, Oxlint, typecheck), `vp test` (Vitest + Testing Library)
 
 - Vite+ (`vp`) with React 19 and TypeScript
 - Tailwind CSS v4 (theme tokens + utilities) with custom surface classes for the tabletop chrome
-- Motion (`motion/react`) for combat/result transitions, honoring reduced motion
+- CSS for on-board combat and ink marks, Motion (`motion/react`) for results. Both honor reduced motion.
 - Vitest + Testing Library for component tests
 
 ## AI module (`src/ai/`)
@@ -46,7 +46,7 @@ Perfect-recall presentation helpers (off by default; classic fog unchanged):
 
 | Toggle            | Behaviour                                                                                                                                          |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Movement history  | When enabled, hover / focus / long-press shows an own piece’s path this game (opponent paths reserved for permanent-reveal support)                |
+| Movement history  | Hold Shift to preview either army. Right-click or long-press to pin, then step through moves. Escape dismisses.                                    |
 | Mark moved        | After a piece’s first move, show a brass corner mark; toggle hides marks without clearing `movedIds`                                               |
 | Permanent reveals | After combat, keep known ranks visible; toggle hides labels without clearing `revealedRanks`                                                       |
 | Notes             | Private game note + per-piece notes (select / focus / long-press to target a piece); toggle hides the panel and marks without clearing stored text |

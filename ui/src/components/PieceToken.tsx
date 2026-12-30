@@ -1,5 +1,5 @@
 import { Player, type Player as PlayerId, type Rank } from "@stratego/engine";
-import { HiddenEmblem, PieceEmblem } from "../art/pieceEmblems.js";
+import { portraits } from "../art/portraits.js";
 import { clsx } from "clsx";
 import { rankLabel, type LabelScheme } from "../ranks.js";
 
@@ -9,12 +9,11 @@ type Props = {
   scheme: LabelScheme;
   revealed: boolean;
   moving?: boolean;
-  hit?: boolean;
   /** When true, show the recall “has moved” corner mark (display only). */
   hasMoved?: boolean;
   /** When true, show the recall “has note” corner mark (display only). */
   hasNote?: boolean;
-  /** Compact size for tray / combat banner. */
+  /** Compact size for tray / side picker. */
   size?: "board" | "tray" | "banner";
 };
 
@@ -24,7 +23,6 @@ export function PieceToken({
   scheme,
   revealed,
   moving = false,
-  hit = false,
   hasMoved = false,
   hasNote = false,
   size = "board",
@@ -39,14 +37,13 @@ export function PieceToken({
       className={clsx("piece", color, `size-${size}`, {
         "hidden-face": faceRank === null,
         moving,
-        hit,
         moved: hasMoved,
         noted: hasNote,
       })}
       aria-hidden
     >
       <span className="piece-face">
-        {faceRank !== null ? <PieceEmblem rank={faceRank} /> : <HiddenEmblem />}
+        {faceRank !== null ? <img src={portraits[faceRank]} alt="" draggable={false} /> : null}
       </span>
       {faceRank !== null ? <span className="rank-badge">{label}</span> : null}
       {hasMoved ? <span className="moved-mark" title="Has moved" /> : null}

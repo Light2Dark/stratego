@@ -41,16 +41,6 @@
   }
 }
 
-@keyframes trail-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 @keyframes piece-slide {
   0% {
     transform: scale(1.18) translateY(-10%);
@@ -66,30 +56,26 @@
   }
 }
 
-@keyframes piece-hit {
-  0% {
-    transform: scale(1.28) rotate(-8deg);
-    filter: brightness(1.35);
+@keyframes draw-mark {
+  from {
+    stroke-dashoffset: 1;
   }
-  25% {
-    transform: scale(0.88) rotate(6deg);
-  }
-  50% {
-    transform: scale(1.12) rotate(-3deg);
-    filter: brightness(1.15);
-  }
-  100% {
-    transform: none;
-    filter: none;
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-@keyframes flash-out {
-  0% {
-    opacity: 1;
+@keyframes lift-counter {
+  from {
+    transform: scale(1);
   }
-  100% {
-    opacity: 0;
+}
+
+@keyframes lose-counter {
+  to {
+    opacity: 0.38;
+    filter: grayscale(1);
+    transform: scale(0.8);
   }
 }
 

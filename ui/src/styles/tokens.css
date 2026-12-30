@@ -1,7 +1,8 @@
 :root {
-  /* Table / atmosphere */
-  --bg-deep: #1a120c;
-  --bg-mid: #2a1c12;
+  --surface: #09172ad9;
+  --surface-edge: #ffffff26;
+  --bg-deep: #081727;
+  --bg-mid: #14283e;
   --wood-light: #6b4a2e;
   --wood-mid: #4a321e;
   --wood-dark: #2e1e12;
@@ -30,7 +31,7 @@
 
   /* Ink */
   --ink: #f2ebe0;
-  --ink-muted: #b8a992;
+  --ink-muted: #c7d4e1;
   --ink-dark: #1e160e;
 
   /* Armies */
@@ -49,7 +50,6 @@
   --gold-btn: #e0b84a;
   --gold-btn-dark: #a87820;
 
-  --board-max: min(92vw, 560px);
-  --cell: calc(var(--board-max) / 10);
+  --board-max: min(100%, 820px);
   color-scheme: dark;
 }

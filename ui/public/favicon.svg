@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Stratego compass medallion">
+  <defs>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+
+    <radialGradient id="parchment" cx="38%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#f1e2c2"/>
+      <stop offset="0.55" stop-color="#d9c7a1"/>
+      <stop offset="1" stop-color="#b69c6f"/>
+    </radialGradient>
+
+    <radialGradient id="vignette" cx="50%" cy="45%" r="60%">
+      <stop offset="0.62" stop-color="#3c2913" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3c2913" stop-opacity="0.38"/>
+    </radialGradient>
+
+    <linearGradient id="brass" x1="0.1" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#fbeab4"/>
+      <stop offset="0.22" stop-color="#e6c684"/>
+      <stop offset="0.48" stop-color="#c59c54"/>
+      <stop offset="0.72" stop-color="#8e6a30"/>
+      <stop offset="0.88" stop-color="#c7a25b"/>
+      <stop offset="1" stop-color="#e2c27c"/>
+    </linearGradient>
+
+    <linearGradient id="brass-inner" x1="0.85" y1="0.05" x2="0.15" y2="0.95">
+      <stop offset="0" stop-color="#fbeab4"/>
+      <stop offset="0.3" stop-color="#d9b46c"/>
+      <stop offset="0.65" stop-color="#a37b3c"/>
+      <stop offset="0.85" stop-color="#d0aa61"/>
+      <stop offset="1" stop-color="#8e6a30"/>
+    </linearGradient>
+
+    <linearGradient id="lacquer-blue" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#3f6fae"/>
+      <stop offset="0.45" stop-color="#1e3f78"/>
+      <stop offset="1" stop-color="#0c1e3a"/>
+    </linearGradient>
+
+    <linearGradient id="lacquer-red" x1="0.8" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#c43a3a"/>
+      <stop offset="0.5" stop-color="#a81e1e"/>
+      <stop offset="1" stop-color="#5c1010"/>
+    </linearGradient>
+
+    <linearGradient id="facet-light" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#f9e7b0"/>
+      <stop offset="1" stop-color="#d5ae62"/>
+    </linearGradient>
+    <linearGradient id="facet-mid" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#e2c07a"/>
+      <stop offset="1" stop-color="#b0853f"/>
+    </linearGradient>
+    <linearGradient id="facet-dark" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#a67c3c"/>
+      <stop offset="1" stop-color="#6f4e22"/>
+    </linearGradient>
+
+    <clipPath id="field-clip">
+      <circle cx="128" cy="128" r="88"/>
+    </clipPath>
+    <clipPath id="rose-clip">
+      <circle cx="128" cy="128" r="112"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="128" cy="128" r="122" fill="#1e160e" filter="url(#shadow)"/>
+  <circle cx="128" cy="128" r="121" fill="url(#brass)"/>
+  <circle cx="128" cy="128" r="121" fill="none" stroke="#5c3f1c" stroke-opacity="0.6" stroke-width="1.5"/>
+
+  <g clip-path="url(#rose-clip)">
+    <path d="M128 25 A103 103 0 0 0 128 231" fill="none" stroke="url(#lacquer-blue)" stroke-width="18"/>
+    <path d="M128 25 A103 103 0 0 1 128 231" fill="none" stroke="url(#lacquer-red)" stroke-width="18"/>
+    <path d="M38 76 A104 104 0 0 1 101 28" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round"/>
+    <path d="M155 27 A104 104 0 0 1 218 76" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3" stroke-linecap="round"/>
+    <path d="M128 16 V35 M128 221 V240" fill="none" stroke="url(#brass)" stroke-width="3"/>
+  </g>
+
+  <path d="M40 84 A110 110 0 0 1 90 31" fill="none" stroke="#fff5cf" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+
+  <circle cx="128" cy="128" r="94" fill="url(#brass-inner)"/>
+  <circle cx="128" cy="128" r="94" fill="none" stroke="#3f2c16" stroke-opacity="0.7" stroke-width="1.5"/>
+
+  <circle cx="128" cy="128" r="88" fill="url(#parchment)" stroke="#6b4a2e" stroke-width="1.5"/>
+
+  <g clip-path="url(#field-clip)" stroke="#5c4a2e" stroke-opacity="0.17" stroke-width="1">
+    <path d="M26 128V0 M48 128V0 M70 128V0 M92 128V0 M114 128V0 M136 128V0 M158 128V0 M180 128V0 M202 128V0 M224 128V0"/>
+    <path d="M0 26H256 M0 48H256 M0 70H256 M0 92H256 M0 114H256 M0 136H256 M0 158H256 M0 180H256 M0 202H256 M0 224H256"/>
+  </g>
+  <circle cx="128" cy="128" r="88" fill="url(#vignette)"/>
+
+  <g transform="translate(128 128)" fill="none" stroke="#5c3f1c" stroke-opacity="0.5" stroke-width="1.5">
+    <path d="M0 -92.5V-89 M65.4 -65.4L62.9 -62.9 M92.5 0H89 M65.4 65.4L62.9 62.9 M0 92.5V89 M-65.4 65.4L-62.9 62.9 M-92.5 0H-89 M-65.4 -65.4L-62.9 -62.9"/>
+  </g>
+
+  <g transform="translate(128 128)">
+    <g fill="#8f6a32" stroke="#4a321e" stroke-opacity="0.55" stroke-width="1">
+      <path d="M0 -42 L9 -9 L0 0 Z" fill="#d9b56c"/>
+      <path d="M42 0 L9 9 L0 0 Z" fill="#a67c3c"/>
+      <path d="M0 42 L-9 9 L0 0 Z" fill="#8a6428"/>
+      <path d="M-42 0 L-9 -9 L0 0 Z" fill="#b68b48"/>
+    </g>
+    <g transform="rotate(45)">
+      <path d="M0 -42 L9 -9 L0 0 Z" fill="#d9b56c" stroke="#4a321e" stroke-opacity="0.55" stroke-width="1"/>
+      <path d="M42 0 L9 9 L0 0 Z" fill="#a67c3c" stroke="#4a321e" stroke-opacity="0.55" stroke-width="1"/>
+      <path d="M0 42 L-9 9 L0 0 Z" fill="#8a6428" stroke="#4a321e" stroke-opacity="0.55" stroke-width="1"/>
+      <path d="M-42 0 L-9 -9 L0 0 Z" fill="#b68b48" stroke="#4a321e" stroke-opacity="0.55" stroke-width="1"/>
+    </g>
+    <g stroke="#4a321e" stroke-opacity="0.6" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M0 -72 L0 0 L-15 -15 Z" fill="url(#facet-light)"/>
+      <path d="M0 -72 L15 -15 L0 0 Z" fill="url(#facet-mid)"/>
+      <path d="M0 0 L15 -15 L72 0 Z" fill="url(#facet-light)"/>
+      <path d="M0 0 L72 0 L15 15 Z" fill="url(#facet-dark)"/>
+      <path d="M0 0 L-15 15 L0 72 Z" fill="url(#facet-mid)"/>
+      <path d="M0 0 L0 72 L15 15 Z" fill="url(#facet-dark)"/>
+      <path d="M0 0 L-72 0 L-15 -15 Z" fill="url(#facet-light)"/>
+      <path d="M0 0 L-15 15 L-72 0 Z" fill="url(#facet-dark)"/>
+    </g>
+    <circle r="10" fill="url(#brass)" stroke="#4a321e" stroke-width="1.5"/>
+    <circle cx="-3" cy="-3" r="2.6" fill="#fff5cf" fill-opacity="0.7"/>
+    <circle r="2.6" fill="#6b4a2e"/>
+  </g>
+</svg>

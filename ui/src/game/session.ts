@@ -8,6 +8,7 @@ import {
   confirmSetup,
   countRanksOnBoard,
   createGame,
+  expectedArmySize,
   getCell,
   getLegalMoves,
   isInSetupZone,
@@ -63,6 +64,10 @@ export function autoFillHuman(session: Session): Session | null {
     for (let i = 0; i < remaining[rank]; i += 1) ranks.push(rank);
   }
   if (ranks.length === 0) return session;
+  if (ranks.length === expectedArmySize()) {
+    const state = generateArmy(session.state, session.human);
+    return state ? { ...session, state } : null;
+  }
 
   const coords = allSetupSquares(session.human).filter(
     (c) => getCell(session.state.board, c)?.kind === "empty",
@@ -94,7 +99,7 @@ export function remainingRanks(session: Session): Record<Rank, number> {
   return out;
 }
 
-function placeAiArmy(
+function generateArmy(
   state: GameState,
   player: PlayerId,
   setupAi: SetupAi = defaultSetupAi,
@@ -106,7 +111,7 @@ export function beginMatch(session: Session, setupAi: SetupAi = defaultSetupAi):
   if (!humanSetupReady(session)) return null;
   const ai = opponentOf(session.human);
   let state = session.state;
-  const placed = placeAiArmy(state, ai, setupAi);
+  const placed = generateArmy(state, ai, setupAi);
   if (!placed) return null;
   state = placed;
 

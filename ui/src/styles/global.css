@@ -6,9 +6,9 @@
 @import "./motion.css";
 
 @theme {
-  --font-display: "Cinzel", "Times New Roman", serif;
-  --font-ui: "Barlow Condensed", "Segoe UI", sans-serif;
-  --font-body: "Barlow Condensed", "Segoe UI", sans-serif;
+  --font-display: "Forum", "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans Condensed", "Segoe UI", sans-serif;
+  --font-body: "IBM Plex Sans Condensed", "Segoe UI", sans-serif;
 }
 
 @theme inline {
@@ -68,11 +68,7 @@
     margin: 0;
     font-family: var(--font-body);
     color: var(--ink);
-    background:
-      radial-gradient(ellipse 85% 55% at 50% -8%, #4a3220 0%, transparent 55%),
-      radial-gradient(ellipse 60% 45% at 100% 100%, #1a1008 0%, transparent 50%),
-      radial-gradient(ellipse 50% 40% at 0% 80%, #2a1a10 0%, transparent 45%),
-      linear-gradient(165deg, var(--bg-mid), var(--bg-deep));
+    background: var(--bg-deep);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }

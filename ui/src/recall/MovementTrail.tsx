@@ -1,35 +1,96 @@
-import { BOARD_SIZE, type Coord } from "@stratego/engine";
+import { BOARD_SIZE, coordsEqual, type Coord } from "@stratego/engine";
 
-type Props = {
-  path: readonly Coord[];
-};
+type Props = { path: readonly Coord[]; step: number | null };
 
-/** SVG overlay of a piece’s visited squares. Pointer-events none so moves stay usable. */
-export function MovementTrail({ path }: Props) {
-  if (path.length === 0) return null;
+function center({ col, row }: Coord) {
+  return { x: col * 100 + 50, y: row * 100 + 50 };
+}
 
-  const points = path.map((c) => ({
-    x: ((c.col + 0.5) / BOARD_SIZE) * 100,
-    y: ((c.row + 0.5) / BOARD_SIZE) * 100,
-  }));
+// Count shared unit edges so a short return along part of a scout move gets its own lane.
+function segments(path: readonly Coord[], current: Coord) {
+  const counts = new Map<string, number>();
+  const moves = path.flatMap((to, index) => {
+    const from = path[index - 1];
+    if (!from) return [];
+    const vertical = from.col === to.col;
+    const delta = vertical ? to.row - from.row : to.col - from.col;
+    const low = vertical ? Math.min(from.row, to.row) : Math.min(from.col, to.col);
+    const axis = vertical ? `v${to.col}` : `h${to.row}`;
+    const edges = Array.from({ length: Math.abs(delta) }, (_, i) => `${axis}:${low + i}`);
+    const lane = Math.max(0, ...edges.map((edge) => counts.get(edge) ?? 0));
+    for (const edge of edges) counts.set(edge, lane + 1);
+    // Shift short arrows away from the piece covering one end of the line.
+    const inset = Math.abs(delta) === 1 ? 17 : 0;
+    const shift = coordsEqual(from, current) ? inset : coordsEqual(to, current) ? -inset : 0;
+    return [{ from: center(from), to: center(to), index, vertical, delta, edges, lane, shift }];
+  });
+  return moves.map((move) => {
+    const { from, to, vertical, delta, edges, lane } = move;
+    const lanes = Math.max(...edges.map((edge) => counts.get(edge) ?? 1));
+    const offset = lanes === 1 ? 0 : lanes === 2 ? (lane === 0 ? -19 : 19) : ((lane % 3) - 1) * 32;
+    const x = (from.x + to.x) / 2 + (vertical ? offset : 0);
+    const y = (from.y + to.y) / 2 + (vertical ? 0 : offset);
+    const angle = vertical ? Math.sign(delta) * 90 : delta > 0 ? 0 : 180;
+    const line = vertical
+      ? `M ${from.x} ${from.y} L ${x} ${from.y + Math.sign(delta) * 24} V ${to.y - Math.sign(delta) * 24} L ${to.x} ${to.y}`
+      : `M ${from.x} ${from.y} L ${from.x + Math.sign(delta) * 24} ${y} H ${to.x - Math.sign(delta) * 24} L ${to.x} ${to.y}`;
+    const along = Math.sign(delta) * move.shift;
+    return {
+      index: move.index,
+      x: x + (vertical ? 0 : along),
+      y: y + (vertical ? along : 0),
+      angle,
+      line,
+      numbered: lanes > 1,
+    };
+  });
+}
 
-  const polyline = points.map((p) => `${p.x},${p.y}`).join(" ");
-
+export function MovementTrail({ path, step }: Props) {
+  const current = path.at(-1);
+  if (!path[0] || !current || path.length < 2) return null;
+  const moves = segments(step === null ? path : path.slice(step - 1, step + 1), current);
+  const start = center(path[(step ?? 1) - 1] ?? path[0]);
   return (
-    <svg className="movement-trail" viewBox="0 0 100 100" aria-hidden>
-      {points.length > 1 ? (
-        <polyline
-          className="movement-trail-line"
-          points={polyline}
-          fill="none"
-          vectorEffect="non-scaling-stroke"
-        />
-      ) : null}
-      {points.map((p, i) => (
-        <g key={`${p.x}-${p.y}-${i}`}>
-          <circle className="movement-trail-dot" cx={p.x} cy={p.y} r={1.7} />
-          {i === points.length - 1 ? (
-            <circle className="movement-trail-tip" cx={p.x} cy={p.y} r={2.6} />
+    <svg
+      className="movement-trail"
+      viewBox={`0 0 ${BOARD_SIZE * 100} ${BOARD_SIZE * 100}`}
+      aria-hidden
+    >
+      {moves.map(({ index, line }) => (
+        <path key={index} d={line} stroke="#fff1c2" strokeWidth="11" />
+      ))}
+      {moves.map(({ index, line }) => (
+        <path key={index} d={line} stroke="currentColor" strokeWidth="6" />
+      ))}
+      <circle
+        cx={start.x}
+        cy={start.y}
+        r="11"
+        fill="#fff1c2"
+        stroke="currentColor"
+        strokeWidth="6"
+      />
+      {moves.map(({ index, x, y, angle, numbered }) => (
+        <g key={index} transform={`translate(${x} ${y})`}>
+          <path
+            transform={`rotate(${angle})`}
+            d={numbered ? "M -15 -15 H 7 L 20 0 L 7 15 H -15 Z" : "M -10 -13 L 13 0 L -10 13 Z"}
+            fill="currentColor"
+            stroke="#fff1c2"
+            strokeWidth="4"
+            paintOrder="stroke"
+          />
+          {numbered ? (
+            <text
+              textAnchor="middle"
+              y="7"
+              fill="#fff1c2"
+              fontSize={index > 9 ? 18 : 24}
+              fontWeight="bold"
+            >
+              {index}
+            </text>
           ) : null}
         </g>
       ))}

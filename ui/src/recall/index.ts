@@ -1,6 +1,5 @@
 export {
   applyMoveToRecall,
-  canShowMovementHistory,
   knownRank,
   pathForPiece,
   pieceNoteFor,
@@ -10,6 +9,7 @@ export {
   shouldShowMovedMark,
   shouldShowNoteMark,
 } from "./memory.js";
+export { InspectionTools } from "./InspectionTools.js";
 export { MovementTrail } from "./MovementTrail.js";
 export {
   DEFAULT_RECALL_TOGGLES,
