@@ -1,6 +1,7 @@
 import { BOARD_SIZE, coordsEqual, type Coord } from "@stratego/engine";
+import { toDisplay } from "../game/orientation.js";
 
-type Props = { path: readonly Coord[]; step: number | null };
+type Props = { path: readonly Coord[]; step: number | null; flipped: boolean };
 
 function center({ col, row }: Coord) {
   return { x: col * 100 + 50, y: row * 100 + 50 };
@@ -46,11 +47,15 @@ function segments(path: readonly Coord[], current: Coord) {
   });
 }
 
-export function MovementTrail({ path, step }: Props) {
-  const current = path.at(-1);
-  if (!path[0] || !current || path.length < 2) return null;
-  const moves = segments(step === null ? path : path.slice(step - 1, step + 1), current);
-  const start = center(path[(step ?? 1) - 1] ?? path[0]);
+export function MovementTrail({ path, step, flipped }: Props) {
+  const displayPath = path.map((coord) => toDisplay(coord, flipped));
+  const current = displayPath.at(-1);
+  if (!displayPath[0] || !current || displayPath.length < 2) return null;
+  const moves = segments(
+    step === null ? displayPath : displayPath.slice(step - 1, step + 1),
+    current,
+  );
+  const start = center(displayPath[(step ?? 1) - 1] ?? displayPath[0]);
   return (
     <svg
       className="movement-trail"

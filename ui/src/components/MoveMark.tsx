@@ -1,9 +1,19 @@
 import type { Player } from "@stratego/engine";
+import { toDisplay } from "../game/orientation.js";
 import type { MoveMarkData } from "../recall/types.js";
 
-export function MoveMark({ move, owner }: { move: MoveMarkData; owner: Player }) {
-  const angle =
-    (Math.atan2(move.to.row - move.from.row, move.to.col - move.from.col) * 180) / Math.PI;
+export function MoveMark({
+  move,
+  owner,
+  flipped,
+}: {
+  move: MoveMarkData;
+  owner: Player;
+  flipped: boolean;
+}) {
+  const from = toDisplay(move.from, flipped);
+  const to = toDisplay(move.to, flipped);
+  const angle = (Math.atan2(to.row - from.row, to.col - from.col) * 180) / Math.PI;
   return (
     <svg className={`move-mark ${owner}`} viewBox="0 0 100 100" aria-hidden>
       <g transform={`rotate(${angle} 50 50)`}>

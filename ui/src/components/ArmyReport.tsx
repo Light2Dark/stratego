@@ -1,10 +1,4 @@
-import {
-  CLASSIC_ARMY,
-  Player,
-  Rank,
-  expectedArmySize,
-  type Player as PlayerId,
-} from "@stratego/engine";
+import { CLASSIC_ARMY, Player, Rank, type Player as PlayerId } from "@stratego/engine";
 import { portraits } from "../art/portraits.js";
 import { SETUP_RANK_ORDER, rankName, rankLabel, type LabelScheme } from "../ranks.js";
 import type { RecallMemory } from "../recall/index.js";
@@ -12,19 +6,10 @@ import { PieceToken } from "./PieceToken.js";
 
 type ArmyCounts = RecallMemory["remaining"];
 
-export function ArmyReport({
-  remaining,
-  human,
-  active,
-}: {
-  remaining: ArmyCounts;
-  human: PlayerId;
-  active: PlayerId | null;
-}) {
+export function ArmyReport({ human, active }: { human: PlayerId; active: PlayerId | null }) {
   return (
     <section className="army-report" aria-label="Army strength">
       {[Player.Blue, Player.Red].map((owner) => {
-        const total = Object.values(remaining[owner]).reduce((sum, count) => sum + count, 0);
         return (
           <section key={owner} className={`army ${owner}`} aria-current={active === owner}>
             <div className="commander">
@@ -32,9 +17,6 @@ export function ArmyReport({
               <h2>
                 <span>{owner} army</span>
                 <strong>{human === owner ? "You" : "Opponent"}</strong>
-                <small>
-                  {total} / {expectedArmySize()} left
-                </small>
               </h2>
             </div>
           </section>
